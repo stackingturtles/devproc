@@ -10,6 +10,15 @@ findings in a ledger, and stop when the review has genuinely converged.
 
 ## Establish the review contract
 
+When the operator and assignment select [shared verification](../../runbooks/shared-verification.md),
+use `shared-verification-v1` throughout this skill. Inspect the owner's
+validated test and gate evidence without running commands. Route reproductions
+and ledger writes through the parent. Preserve the proof and causality rules.
+One thorough clean review of the whole range with no open defects converges.
+After remediation, check closure and the changed surface on refreshed evidence.
+Return to the whole range if impact is uncertain. This replaces the default
+execution and two-round stopping rules below.
+
 Before reviewing:
 
 1. Read repository instructions such as `AGENTS.md` and the relevant build/test
@@ -32,8 +41,9 @@ Before reviewing:
    resolved path is inside the approved external project area and outside the
    checkout, including symlinks. If permission is missing, ask before writing;
    never default to `docs/reviews/` or alter `.gitignore` to accommodate reports.
-   Keep test/build outputs, logs, and scratch work in the corresponding external
-   run folders too.
+   Normal test/build outputs, coverage, tool reports, logs, caches, and owned
+   scratch work may use standard project/tool locations without a separate
+   artifact agreement. The external-ledger rule does not require relocating them.
 6. Record the exact range, base commit, reviewed `HEAD`, and whether working-tree
    changes are included. Snapshot pre-existing worktree changes and preserve them.
 

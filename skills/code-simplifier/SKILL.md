@@ -49,6 +49,10 @@ instructions and surrounding code.
 
 ## Verify the result
 
+For [shared verification](../../runbooks/shared-verification.md), run the
+focused tests after simplification and tell the owner which inputs changed.
+The owner runs the remaining gates below on the frozen candidate.
+
 Review the final diff for accidental scope expansion. Run the most focused relevant
 tests first, followed by the repository's required formatting, linting, type-checking,
 and test gates in proportion to the change. If a required check cannot run, state

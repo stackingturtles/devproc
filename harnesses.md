@@ -21,9 +21,11 @@ A harness section below documents how each capability is provided and whether re
 
 ## Project location access
 
-All harnesses use the parent brief's resolved absolute `PLANNING_DIR` and approved per-run `ARTIFACT_DIR`. The [planning-location policy](process.md#planning-directory-planning_dir) keeps `<project-root>/docs/<feature-name>/` as the default; the [artifact policy](process.md#external-artifacts-and-review-records) keeps `~/.local/state/agent-workflows/<project-key>/<run-id>/` as the default and permits an approved alternate external root with the same subfolders. Record both paths and access in briefs and target `AGENTS.md` as appropriate; location selection alone grants no permission.
+All harnesses use the parent brief's resolved absolute `PLANNING_DIR` and, when external process records/evidence are needed, the approved per-run `ARTIFACT_DIR`. The [planning-location policy](process.md#planning-directory-planning_dir) keeps `<project-root>/docs/<feature-name>/` as the default; the [artifact policy](process.md#external-artifacts-and-review-records) keeps `~/.local/state/agent-workflows/<project-key>/<run-id>/` as the default external root and permits an approved alternate with the same subfolders. Record relevant paths and access in briefs and target `AGENTS.md`; location selection alone grants no permission.
 
-For settings that persist across runs, the artifact agreement may approve a stable absolute parent directory containing the per-run `ARTIFACT_DIR`s (the default project-level parent is `~/.local/state/agent-workflows/<project-key>/`). Record and validate that parent separately; do not grant a broader directory implicitly. Tools still receive the assigned per-run `ARTIFACT_DIR`, and outputs remain contained there. Access to the parent does not authorize modifying other runs.
+Normal builds, coverage, tool reports, caches, logs, and owned temporary files may use standard project/tool locations, including repository-local folders, without a separate artifact agreement. Do not require external directories, permission changes, or tool reconfiguration for those outputs. Extra agent-authored Markdown process records need approval and external storage; do not create them in `docs/`, `docs/reviews/`, or other repository folders.
+
+For settings that persist across runs, the artifact agreement may approve a stable absolute parent directory containing the per-run `ARTIFACT_DIR`s (the default project-level parent is `~/.local/state/agent-workflows/<project-key>/`). Record and validate that parent separately; do not grant a broader directory implicitly. Selected external records/evidence remain contained in the assigned per-run `ARTIFACT_DIR`; normal tool outputs keep their usual locations. Access to the parent does not authorize modifying other runs.
 
 Preflight access to external planning files for every relevant role. Only PLANNER writes them during authorized Planning; the other roles read them. Supply the required access through the harness's supported controls without silently broadening permissions. If read-only access is instruction-based rather than enforced, disclose that limitation; required enforced isolation remains a blocker. Never copy external planning files into the checkout as an access workaround. Keep them separate from artifact writes and cleanup.
 
@@ -92,12 +94,12 @@ The plugin provides the 11 skills under [skills/](skills/) and the five role age
 **Target project setup** (CODER, during Setup, with approval for each file):
 - Keep `AGENTS.md` canonical and add a one-line `CLAUDE.md` containing `@AGENTS.md`, so Claude Code loads the same instructions.
 - In the project's `.claude/settings.json`:
-  - Allow the approved absolute artifact parent directory containing the per-run `ARTIFACT_DIR`s, as described in [Project location access](#project-location-access). If only one run directory is approved, grant that directory instead. Grant required external `PLANNING_DIR` access separately, respecting the Planning-only writer boundary and disclosing instruction-based restrictions.
+  - When external process records/evidence are needed, allow the approved absolute artifact parent directory containing the per-run `ARTIFACT_DIR`s, as described in [Project location access](#project-location-access). If only one run directory is approved, grant that directory instead. Normal project/tool outputs do not require an extra directory grant. Grant required external `PLANNING_DIR` access separately, respecting the Planning-only writer boundary and disclosing instruction-based restrictions.
   - Pre-allow the nonmutating Make gates.
   - Make commits and pushes prompt every time, so they always need explicit authorization.
   - Enable the plugin.
 
-  For example (replace the directory placeholder with the approved absolute artifact parent directory; this example does not grant access to external planning files):
+  For example, when external records/evidence are selected (replace the directory placeholder with the approved absolute artifact parent directory; omit the extra directory when unused; this example does not grant access to external planning files):
 
   ```json
   {
@@ -114,7 +116,7 @@ The plugin provides the 11 skills under [skills/](skills/) and the five role age
 - `/agents` lists the five `devproc:` role agents.
 - The stage skills resolve as `devproc:<name>`.
 - `WebSearch`/`WebFetch` are permitted for the researcher.
-- The approved artifact root and required planning reads/Planning-only writes are accessible within the agreed permissions.
+- Any required external record/evidence root and planning reads/Planning-only writes are accessible within the agreed permissions; ordinary local tool outputs require no external root.
 - No conflicting global skill copies remain, or the user has accepted them.
 
 ## OpenAI Codex
@@ -142,7 +144,7 @@ Codex identifies each role by the TOML `name`: `devproc_coder`, `devproc_infra`,
 
 - Keep the target's `AGENTS.md` canonical; Codex reads it directly. Record the actual tools, process paths, `PLANNING_DIR` selection/access, approved `ARTIFACT_DIR`, artifact agreement, and any instruction-based isolation limitations.
 - Configure sandbox and approval policy in the parent session. Child TOML cannot override `sandbox_mode`, `approval_policy`, `model_provider`, or `mcp_servers`. Do not broaden permissions to simulate per-role isolation. Configure any needed MCP provider in the parent only with authorization.
-- For a CLI session using workspace-write, launch from the target and use `--add-dir /absolute/approved-artifact-root` for the approved writable artifact parent directory containing per-run `ARTIFACT_DIR`s, as described in [Project location access](#project-location-access). If only one run directory is approved, grant that directory instead. Tools still receive the current per-run `ARTIFACT_DIR`. Research also needs the process checkout readable. Do not add the process checkout as writable merely to read skills. App/IDE sessions must establish equivalent approved access through their available settings.
+- For a CLI session using workspace-write, launch from the target. When external process records/evidence require it, use `--add-dir /absolute/approved-artifact-root` for the approved writable artifact parent directory containing per-run `ARTIFACT_DIR`s, as described in [Project location access](#project-location-access). If only one run directory is approved, grant that directory instead. Normal project/tool outputs need no external directory grant or relocation. Research also needs the process checkout readable. Do not add the process checkout as writable merely to read skills. App/IDE sessions must establish equivalent approved access through their available settings.
 - Preflight reads of an external `PLANNING_DIR`; do not add it as writable merely for other roles to read it. If authorized Planning needs writable access, the parent must arrange it explicitly through supported session controls. Child permissions are inherited; these settings do not enforce distinct planning-file permissions per role. Stop if the required access or isolation is unavailable.
 - Keep native subagents enabled; if configuration disables them, request authorization before changing it. Commit, push, installation, global configuration, and deployment still require explicit process authority regardless of sandbox permission.
 

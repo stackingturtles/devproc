@@ -133,6 +133,15 @@ Check the exact discoverable/enabled agents, required skills, tools, and loaded 
 
 Research/conversation does not require deployment tooling or automatic installers. Setup later preflights the full canonical project environment; installations/global configuration always need explicit authorization.
 
+## Sharing verification results
+
+To adopt [shared verification](runbooks/shared-verification.md), select
+`shared-verification-v1` in the operator's project policy and the parent brief.
+Run focused tests while editing, collect the complete suite once with coverage
+and give three independent reviewers the same checked results.
+The default six-step workflow remains available without configuration changes.
+See [verification profiles](process.md#verification-profiles) for scope.
+
 ## Project locations
 
 The parent brief or target project's `AGENTS.md` can select locations without changing the library:
@@ -140,18 +149,20 @@ The parent brief or target project's `AGENTS.md` can select locations without ch
 | Parameter | Default | Override |
 | --- | --- | --- |
 | `PLANNING_DIR` | `<project-root>/docs/<feature-name>/` | Absolute directory for one increment's `specification.md`, `user-stories.md`, and `build-plan.md` |
-| `ARTIFACT_DIR` | `~/.local/state/agent-workflows/<project-key>/<run-id>/` | Absolute external run root approved in Setup's artifact agreement, with the same seven subfolders |
+| `ARTIFACT_DIR` | `~/.local/state/agent-workflows/<project-key>/<run-id>/` | Approved external root for extra process records and optionally retained evidence; not required for normal build/tool outputs |
 
 For example, a brief may supply `PLANNING_DIR=/approved/planning/account-registration` and `ARTIFACT_DIR=/approved/evidence/product-checkout/run-001`. These are example locations, not permission to create or access them. The parent records canonical absolute paths, including symlink resolution, and authorized access. A brief's planning selection takes precedence over the project setting for location only. It grants no additional access or authority; conflicts with project access or authority rules block affected work until the parent resolves them.
 
-Only PLANNER writes planning documents during authorized Planning; other roles read them. External planning documents stay canonical outside the checkout and must not be copied into or committed to it. Generated outputs stay inside the approved external `ARTIFACT_DIR`, separate from planning inputs. Defaults are unchanged when no override is supplied. See the [planning-location policy](process.md#planning-directory-planning_dir), [artifact agreement](process.md#external-artifacts-and-review-records), and [harness access notes](harnesses.md#project-location-access).
+Only PLANNER writes planning documents during authorized Planning; other roles read them. External planning documents stay canonical outside the checkout and must not be copied into or committed to it. Normal builds, tests, coverage, tool reports, caches, logs, and temporary files may use standard project/tool locations, including `dist/`, `build/`, `coverage/`, and temp folders, without a separate artifact agreement. Do not reconfigure tools just to move their outputs. Keep generated outputs and cleanup separate from planning inputs.
+
+Report progress and findings in conversation. Do not create extra agent-authored Markdown progress logs, status reports, review reports, or ledgers in `docs/`, `docs/reviews/`, or elsewhere in the checkout. Approved process records use the external `ARTIFACT_DIR`; machine evidence may use it when external storage is selected. See the [planning-location policy](process.md#planning-directory-planning_dir), [record agreement](process.md#external-artifacts-and-review-records), and [harness access notes](harnesses.md#project-location-access).
 
 ## Walkthrough: account registration
 
 Use these prompts one at a time, reviewing results before continuing. Scope examples are **illustrative, not product decisions**: email/password registration might be included; billing and social login might be excluded. Decide the actual requirements in Planning.
 
 **1. Research (optional)**
-> Explore account-registration approaches and tradeoffs. Return sourced options in conversation. Do not implement or write runtime artifacts without approval.
+> Explore account-registration approaches and tradeoffs. Return sourced options in conversation. Do not implement or create extra process documents without approval; normal outputs of authorized tools are allowed.
 
 **2. Planning**
 > Define a bounded account-registration increment with me. Have PLANNER draft the specification and show me the short review. Once I accept, derive and rate the stories and build the ordered plan. Stop before Setup or Coding.

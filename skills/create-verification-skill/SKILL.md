@@ -48,10 +48,15 @@ skills/verify-<project>/
 └── scripts/                  # only if reusable helpers are needed
 ```
 
-Run outputs do not belong there. Obtain the approved absolute `ARTIFACT_DIR`
-under the [artifact policy](../../process.md#external-artifacts-and-review-records),
-using its default or an explicitly approved alternate run root. A verification
-run uses these standard subfolders:
+Normal generated outputs may use standard project/tool build, coverage, cache,
+log, report, evidence, and temporary locations without a separate artifact
+agreement. Preserve those conventions; do not redirect builds merely for this
+process. Keep generated outputs separate from maintained skill/map source.
+
+Extra agent-authored Markdown process records require approval and external
+storage under the [artifact policy](../../process.md#external-artifacts-and-review-records).
+When external records/evidence are selected, obtain the approved absolute
+`ARTIFACT_DIR` (default or approved alternate root), for example:
 
 ```text
 ARTIFACT_DIR/
@@ -62,13 +67,13 @@ ARTIFACT_DIR/
 └── scratch/
 ```
 
-Keep checkout/run separation in either location mode. Validate resolved
-paths against the approved root and outside the checkout, including symlinks.
-Route binaries, screenshots, traces, logs, tool caches, isolated application data,
-and temporary HOME/profile directories beneath this run directory. Follow the
-artifact permissions and retention approved during Setup; ask before adding
-unapproved report classes. Never use repository-local evidence folders or arbitrary
-`/tmp` paths. Cleanup may remove owned scratch state, never retained evidence.
+For external storage, validate resolved paths against the approved root and
+outside the checkout, including symlinks. Use owned isolated application data and
+temporary HOME/profile directories where needed; standard temporary locations are
+allowed. Do not create agent-authored process reports in `docs/`, `docs/reviews/`,
+or other repository folders. Follow agreed evidence retention and ask before
+extra process documents or external retention. Cleanup may remove owned scratch
+state, never retained evidence.
 
 Creation authorizes only the requested source deliverables and approved local
 verification. Do not install dependencies, access production or personal sessions,
@@ -84,7 +89,7 @@ Answer from the repository; ask the user only what cannot be observed safely:
   library? Identify primary and secondary surfaces and the required entry points.
 - **Run:** use the documented Make targets and build/start commands. Record ports,
   configuration, migrations, fixture data, authentication, and readiness signals.
-  Builds must honor external output routing.
+  Preserve normal build output locations; use external routing only when selected and supported.
 - **Drive:** prefer existing project harnesses. Otherwise select a suitable
   browser/CDP, PTY, HTTP, or library-consumer harness. These are options, not
   dependencies this skill installs.
@@ -97,7 +102,7 @@ Answer from the repository; ask the user only what cannot be observed safely:
 If the required build or launch is broken, disclose the exact failure and return
 product remediation to the authorized Coding workflow. Do not generate fictional
 working commands or weaken expected behavior. Verification scaffolding must stay
-in owned external scratch state, be explicit, and never conceal a real missing
+in owned scratch state, be explicit, and never conceal a real missing
 installation/runtime requirement.
 
 ## 3. Generate the verification skill
@@ -113,7 +118,8 @@ verified:
 
 - **Scope and contract:** relevant requirements, environments, feature-map path,
   full versus targeted coverage, and expected outcomes.
-- **Launch:** exact external-output build and launch commands; readiness must mean
+- **Launch:** exact project build and launch commands using normal output locations
+  or selected external storage; readiness must mean
   usable, including required initialization. Record teardown. Short-lived CLIs may
   need a fresh isolated session per journey rather than a persistent server.
 - **Doctor:** read-only checks for ownership, expected build/version, endpoint,
@@ -123,7 +129,8 @@ verified:
   over screen coordinates or tab order. Never use internal setters or test-only
   shortcuts as proof of the real user path.
 - **Evidence:** capture the action and resulting state, plus required side effects
-  and effects that must not occur. Put everything under `ARTIFACT_DIR/verification/`.
+  and effects that must not occur. Use normal project/tool evidence locations,
+  or `ARTIFACT_DIR/verification/` when external storage is selected.
   Existing external-system boundaries may use approved substitutes; state the limit.
   Observe what dry-run/test modes actually skip rather than trusting their names.
 - **Cleanup:** stop only processes the run owns; never kill by process name.
@@ -156,9 +163,14 @@ A convenient entry point does not prove other mapped entry points work.
 
 ## 5. Prove creation and hand off
 
+For `shared-verification-v1`, give the [verification owner](../../runbooks/shared-verification.md#before-review)
+an independently runnable journey for the frozen build. Reuse the validated
+suite results for prior assertions. The owner must still execute the journey
+before review. Keep separate developer commands for focused tests.
+
 Execute the generated instructions: launch, doctor, drive at least one mapped
 feature through the real user boundary, capture action/result evidence, and clean
-up. Check that evidence remains at the named external path after cleanup. Re-drive
+up. Check that retained evidence remains at its documented path after cleanup. Re-drive
 changed harness instructions and clean owned resources after failures too.
 
 A never-executed generated skill is a draft, not a completed deliverable. A

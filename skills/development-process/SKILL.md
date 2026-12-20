@@ -16,6 +16,14 @@ This is a router, not a new persona or permission to run six stages. For a sourc
 
 ## Route only the approved work
 
+Check the operator's project policy before assigning validation. If it selects
+`shared-verification-v1`, load [shared verification](../../runbooks/shared-verification.md)
+and name the profile in each brief. Assign one verification owner and wait for
+the machine results. Then assign code, acceptance and skill relevance to three
+independent read-only reviewers in parallel. Require the same candidate and
+valid evidence for all six outcomes before the project security gate. Without
+explicit adoption keep the standard assignments below.
+
 | Stage | Owner and bounded responsibility | Load |
 | --- | --- | --- |
 | [Research](../../process.md#1-research) | RESEARCHER supplies evidence; no fixed deliverable/gate | [01](../../runbooks/stages/01-research.md) |
@@ -32,6 +40,11 @@ Use one writer per checkout and one serial live driver. Start fresh child contex
 During Planning, present PLANNER's [lightweight specification review](../../process.md#lightweight-specification-review) to the user after drafting and before story extraction. Keep the increment, revision, explanation and ranked assumptions together. Offer acceptance, revision or full viewing. Relay the user's actual reply with the matching revision. Resume story work only on explicit acceptance of the current proposal within authorized scope. Repeat for material changes.
 
 Preflight whether role restrictions are enforced by the harness or supplied as instructions; disclose limitations and block work that requires unavailable enforced isolation. For decisions and interviews, follow the harness's native messaging or documented stop-and-return exchange. In the latter case, obtain the user's answers in the parent session and resume the same child for its bounded task; a returned question is not task completion or permission to proceed.
+
+For Setup, include current operator approvals and their limits in the brief.
+Provide evidence for parent-only checks, including what remains unverified.
+Reuse applicable storage and installation decisions. Resolve technical gaps
+directly before asking the operator for a new decision or access.
 
 ## Task brief template
 
@@ -50,13 +63,14 @@ Role restrictions: enforced controls versus instructions; required isolation:
 Supervisor exchange: messaging recipient/reply mechanism or stop-and-return:
 Candidate/base/range + included working-tree changes (when relevant):
 Authority: user decisions/approvals and stop point:
-Artifact permissions: approved root/absolute ARTIFACT_DIR, classes, access,
-  retention/cleanup, ledger permission; default or approved alternate root;
-  or no runtime writes approved:
+Verification profile, owner, candidate inputs and evidence references:
+Outputs: normal project/tool build, coverage, cache, log, and temporary paths;
+  for extra process records/external evidence: approved absolute ARTIFACT_DIR,
+  classes, access, retention/cleanup, ledger permission; or none approved:
 Recipient + completion criteria + required commands/evidence:
 ```
 
-Without an artifact agreement before Setup, no runtime artifact writes until approved; this does not block conversation or authorized source planning. Do not introduce mandatory handoff files, progress reports, or ledgers. Canonical review-ledger requirements still need approved external storage before that check can complete.
+Normal outputs of authorized commands may use standard project/tool locations without a separate artifact agreement; do not force external routing. Extra agent-authored Markdown progress/status/review records need approval and external storage, never new files in `docs/`, `docs/reviews/`, or elsewhere in the checkout. Do not introduce mandatory handoff files or progress reports. Canonical review-ledger requirements still need approved external storage before that check can complete; missing storage blocks that record, not ordinary builds/tests or authorized source planning.
 
 ## Completion handoff
 

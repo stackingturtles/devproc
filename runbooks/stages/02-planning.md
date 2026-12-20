@@ -19,4 +19,4 @@ Read [Planning](../../process.md#2-planning) in full, including changes to plann
 
 ## Handoff / Stop
 
-Return document paths, scope, review outcome, actual approvals, and unresolved questions in conversation. Stop for user review when requested; no automatic Setup or Coding. Before an artifact agreement, do not write runtime notes/reports without approval; the three authorized source documents are not extra reports.
+Return document paths, scope, review outcome, actual approvals, and unresolved questions in conversation. Stop for user review when requested; no automatic Setup or Coding. Extra agent-authored Markdown notes/reports need approval and external storage; the three authorized source documents are not extra reports. Normal outputs of authorized commands need no separate artifact agreement.

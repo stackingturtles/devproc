@@ -51,10 +51,13 @@ input. Do not substitute the entire product. Resolve specification/story conflic
 or ambiguous requirements with the user; do not derive new acceptance requirements
 from specification context. Disclose missing tools or environment prerequisites.
 Do not automatically install dependencies, probe networks, or obtain secrets.
-Validation must not mutate source or requirements. Approved build/test output,
-logs, caches, and scratch state must use the approved external `ARTIFACT_DIR`
-and its standard subfolders, never the repository or canonical planning directory.
-Validate resolved output paths, including symlinks. If execution needs unauthorized
+Validation must not mutate source or requirements. Authorized commands may write
+normal build/test outputs, logs, coverage, tool reports, caches, and owned scratch
+state in standard project/tool locations without a separate artifact agreement.
+Do not force relocation or write generated output into canonical planning documents.
+External process records/evidence use the approved `ARTIFACT_DIR`; validate those
+destinations, including symlinks, inside that root and outside the checkout.
+If execution needs unauthorized
 writes or external side effects, disclose the blocker rather than authorizing them.
 
 ## Enumerate and trace each criterion
@@ -78,6 +81,14 @@ test names, test counts, execution coverage, and implementation inspection alone
 never establish acceptance-criterion coverage.
 
 ## Execute and classify
+
+For [shared verification](../../runbooks/shared-verification.md) assignments
+under `shared-verification-v1`, inspect the validated complete run and the
+assertion source in place of local execution below, including after fixes.
+Check candidate identity, test identity, executed assertion location, outcome
+and intended behaviour together. Missing, stale or ambiguous evidence blocks
+the affected criterion. Return gaps to the parent. Never run additional tests
+or edit the record from this read-only assignment.
 
 Run the mapped tests against the identified candidate and inspect their actual
 results, not only exit codes. Record exact commands, environment qualifications,
@@ -134,7 +145,8 @@ still applies to the final snapshot; refresh any invalidated evidence.
 Report scope, candidate, commands/results, each criterion's test/assertion mapping,
 status, gaps, blockers, and remediation outcome in conversation. A compact inline
 criterion/test/assertion/command-result/status table is sufficient. Persistent
-reports, progress logs, coverage ledgers, and similar artifacts require explicit
+agent-authored Markdown reports, progress logs, coverage ledgers, and similar
+process records require explicit
 permission or the policy approved during Setup, and must live in the approved
 external run folders under `ARTIFACT_DIR`. Never save
 review documentation inside the repository. Authorized implementation test sources

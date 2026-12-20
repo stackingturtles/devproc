@@ -2,12 +2,12 @@
 
 This is an illustrative feature-map template, not a Notes application or a harness to install. Adapt its schema to the actual project at `skills/verify-<project>/features/`; do not copy the fictional commands as verified project instructions. The example is adapted from pstack under the parent skill's `LICENSE`.
 
-For a generated project map, read the index before driving the app, then use the matching feature file as the recipe. The index and recipes are maintained source; execution evidence is external.
+For a generated project map, read the index before driving the app, then use the matching feature file as the recipe. The index and recipes are maintained source; machine evidence uses normal project/tool output locations or selected external storage. Extra agent-authored process records need approval and external storage.
 
 ## Baseline preconditions
 
 - Launch Notes at `http://127.0.0.1:4173` with a disposable data directory.
-- Obtain the approved absolute `ARTIFACT_DIR` from the brief, outside the checkout after resolving symlinks; keep outputs inside that root. Both the default and an approved alternate run root use the same standard subfolders.
+- This example selects external evidence storage: obtain the approved absolute `ARTIFACT_DIR` from the brief, outside the checkout after resolving symlinks, and keep this example's evidence/scratch inside that root. This does not require real projects to relocate normal build, coverage, cache, or temporary outputs.
 - Set `NOTES_DATA_DIR="$ARTIFACT_DIR/scratch/notes"` so concurrent runs do not share state. Create the required `verification/evidence/create-note/` and `verification/evidence/search/` subfolders under this run root before capture.
 - Seed notes titled `Quarterly plan` and `Grocery list`.
 - In this fictional example, `control-notes` and the `notes` CLI are already available on `PATH`. Real generated maps must use actual project tools; do not install these example names.

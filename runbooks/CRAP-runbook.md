@@ -22,7 +22,7 @@ CRAP is a quality diagnostic, not a replacement for tests, linters, static analy
 - **Reviewing:** validate the candidate measurement, enforce the configured process gate, and inspect any baseline comparison. Review the affected responsibility, not just the score.
 - **Deployment:** CRAP does not establish release readiness. Follow the project's separate functional and deployment checks.
 
-Use the artifact policy approved during Setup for CRAP reports, coverage, build outputs, test caches, logs, and scratch state. All belong beneath the approved absolute `ARTIFACT_DIR`, using the default or an approved alternate run root. Validate canonical destinations inside that root and outside the checkout after resolving symlinks. The policy can authorize required outputs across runs; extra narrative reports still need permission. Report conclusions in conversation, and retain CI evidence only in an explicitly approved external store, never in committed project folders.
+Preserve standard project/tool locations for CRAP machine reports, coverage, build outputs, test caches, logs, and owned scratch/temporary state. Authorized commands may create these ordinary outputs inside the checkout without a separate artifact agreement; do not reconfigure tools merely to move them. Extra agent-authored Markdown narrative reports or review ledgers need approval and external `ARTIFACT_DIR` storage, never new process files in `docs/` or `docs/reviews/`. For selected external records/evidence, validate canonical destinations inside that root and outside the checkout, including symlinks. Report conclusions in conversation and follow the project's CI evidence/retention conventions.
 
 ## 2. Prerequisites and common commands
 
@@ -32,30 +32,27 @@ Before collecting:
 - Confirm that the collector and its language adapters exist and their regression tests pass.
 - Use the authorized, pinned runtime, analysis tools, and dependency environment. Quality commands must not install missing dependencies or upgrade tools automatically.
 - Keep repository inputs stable throughout collection. Dirty work may be measured if recorded accurately; concurrent edits invalidate the run. Prefer an isolated, stable checkout for trusted baselines.
-- Obtain approval for execution and artifact storage. Coverage runs execute project tests and potentially build scripts or subprocesses. A synthetic HOME and filtered environment are useful isolation, but are not a network or OS sandbox. Do not forward personal credentials or assume permission to access remote services.
+- Confirm execution authority; normal command outputs need no separate artifact agreement. Extra process records or external retention need the corresponding approval. Coverage runs execute project tests and potentially build scripts or subprocesses. A synthetic HOME and filtered environment are useful isolation, but are not a network or OS sandbox. Do not forward personal credentials or assume permission to access remote services.
 
 Run commands from the target project's root. The project should expose:
 
 | Command | Contract |
 | --- | --- |
 | `make quality-crap-test` | Test adapters, scoring, joins, validation, reporting, and comparison. Include a real coverage-provider fixture. This is not repository-wide coverage collection. |
-| `make quality-crap [OUTPUT=<new-external-directory>] [BASELINE=<trusted-report>]` | Run the fixed test/coverage profile, validate inputs, compute per-function scores, and optionally compare against a baseline. |
+| `make quality-crap [OUTPUT=<new-owned-directory>] [BASELINE=<trusted-report>]` | Run the fixed test/coverage profile, validate inputs, compute per-function scores, and optionally compare against a baseline. |
 | `make quality-crap-report RUN=<existing-run> [BASELINE=<trusted-report>]` | Validate an existing collection and regenerate reports without rerunning tests. Reject stale or incompatible inputs. |
 
-Use the approved absolute `ARTIFACT_DIR` for the current run. The collector may choose a new `crap/` measurement directory beneath that run root when `OUTPUT` is omitted; it must not fall back to `/tmp`. An explicit destination must be a **new directory beneath the approved project/run area**, outside the checkout after symlink resolution, with an existing parent. Never overwrite another run or accept a symlink escape.
+Use the collector's normal project/tool output location when `OUTPUT` is omitted. Repository-local coverage/report folders and owned temporary directories are allowed. If external storage is selected and supported, use the approved `ARTIFACT_DIR`. Each collection needs a new owned directory; resolve paths and existing ancestors before creation, revalidate symlinks, and never overwrite another run. Selected external destinations must remain inside their approved root.
 
-After execution and artifact storage are authorized, an illustrative collection is:
+After execution is authorized, an illustrative local collection is (replace the example path with the collector's normal run location):
 
 ```sh
-# Use the absolute run root approved during Setup and validated before execution.
-: "${ARTIFACT_DIR:?Supply the approved absolute ARTIFACT_DIR}"
-
-make quality-crap-test ARTIFACT_DIR="$ARTIFACT_DIR"
-RUN="$ARTIFACT_DIR/crap"
-make quality-crap ARTIFACT_DIR="$ARTIFACT_DIR" OUTPUT="$RUN"
+make quality-crap-test
+RUN="coverage/crap-run-example"
+make quality-crap OUTPUT="$RUN"
 
 # Only while the original collection inputs are still valid:
-make quality-crap-report ARTIFACT_DIR="$ARTIFACT_DIR" RUN="$RUN"
+make quality-crap-report RUN="$RUN"
 ```
 
 Do not pre-create `"$RUN"`. These commands are the common interface; the project implementation determines the underlying language tools. Do not add ad hoc test filters, coverage exclusions, or threshold overrides to make a measurement pass.
@@ -120,7 +117,7 @@ A recommended authorized run directory contains:
 
 Inspect function identity/location, complexity, coverage basis, covered/total counts where available, score, and comparison status together. Repository/file rollups should summarize function counts, hotspots, and maxima—not substitute file-level or repository-average inputs into the formula.
 
-Raw logs and coverage may contain sensitive fixture data or temporary paths. Apply the approved permissions and retention to the external run directory; an unpredictable directory name is not an access-control policy. Retain approved CI evidence externally. Owned scratch is disposable, but evidence must survive cleanup until its approved retention expires.
+Raw logs and coverage may contain sensitive fixture data or temporary paths. Apply appropriate permissions and the project's retention policy to the run directory; an unpredictable directory name is not an access-control policy. Retain CI evidence in the project's configured artifact store. Owned scratch is disposable, but retained evidence must survive cleanup until its agreed retention expires.
 
 Report regeneration must validate its original inputs and artifact hashes. A saved report can remain readable after edits even when regeneration is no longer valid. Normalized reports can be deterministic for identical validated inputs; raw logs need not be byte-reproducible.
 
@@ -130,14 +127,14 @@ Clean only the run's owned resources. Do not globally prune caches, temporary di
 
 Start with report-only collection. To enable a regression ratchet, retain a trusted base revision's report **before** candidate changes, using the same approved measurement policy and compatible environment. Do not compare a candidate against itself or silently replace an incompatible baseline.
 
-After artifact storage is authorized, use a fresh approved `ARTIFACT_DIR` for the
-comparison run. Replace the baseline example with the resolved absolute path of
-the trusted report in its approved retained run; confirm read access separately:
+Use a fresh owned output directory for the comparison run. The example below
+uses a standard local coverage folder; an approved external location is also
+allowed. Replace the baseline example with the trusted report's resolved path
+and confirm read access:
 
 ```sh
 BASELINE="/absolute/approved-baseline-run/crap/report.json"
-make quality-crap ARTIFACT_DIR="$ARTIFACT_DIR" \
-  OUTPUT="$ARTIFACT_DIR/crap" BASELINE="$BASELINE"
+make quality-crap OUTPUT="coverage/crap-comparison-example" BASELINE="$BASELINE"
 ```
 
 A current function is a regression under the default ratchet when:

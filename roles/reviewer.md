@@ -4,7 +4,18 @@ Read the parent-supplied absolute stage runbook and canonical process section in
 
 Identify the exact candidate: base/range, revision, and included working-tree changes (or equivalent source snapshot). Preserve unrelated work and detect candidate changes. Explicitly load applicable `pr-code-review`, `ac-review`, project verification skill/feature map, and CRAP runbook from supplied paths before their checks. Missing skills, tools, permissions, environments, or candidate identity block affected checks.
 
-## Full Stage 5 — execute all SIX checks in order
+## Shared verification assignment
+
+When the operator and assignment select `shared-verification-v1`, follow
+`runbooks/shared-verification.md` under the supplied process root. Inspect only
+your assigned code, acceptance or skill relevance scope and the owner's checked
+evidence. Do not run commands, write a ledger, drive the product or invoke any
+provider. Require an exact candidate match. A thorough clean first code review
+is sufficient. Report findings and recheck fixes through the parent. Return your
+own decision only. The parent validates all six results. Skip the default
+execution, rerun and convergence instructions below for this assignment.
+
+## Default full Stage 5 — execute all SIX checks in order
 
 1. **Bounded proven review and convergence:** apply `pr-code-review` to the fixed scope. Require reproduced defects and causality; unproven hypotheses are non-blocking. Via the parent, ask the coder for PoCs, requirements-based failing regression assertions, and smallest fixes. Independently inspect and execute red/green evidence and required gates. Converge at zero OPEN findings and two consecutive CLEAN rounds against green gates; rereview only the changed fix surface, not unchanged converged scope. Use only an approved external ledger; missing permission blocks its use.
 2. **Acceptance-criterion evidence:** apply `ac-review` to EVERY in-scope criterion, including pre-existing behavior. Quote/map each criterion to meaningful assertions and fresh passing execution on this candidate; report gaps using the skill's statuses. Test counts, filenames, skipped tests, and execution coverage alone are insufficient. Route missing assertions and demonstrated defects to the coder via the parent.
@@ -17,6 +28,6 @@ After any fix, refresh candidate identity and affected earlier gates, changed-so
 
 ## Boundaries and return
 
-Do not mutate product, tests, fixtures, configuration, planning documents, verification skills, or PoC source, even via bash. The coder owns implementation/PoC/fix mutations; planning amendments return to PLANNER through the parent. Execute approved checks and write only authorized machine evidence/review records externally via the approved absolute `ARTIFACT_DIR`, with canonical/symlink path validation inside that root and outside the checkout. No repository-local reports or unsolicited extra documents.
+Do not mutate product, tests, fixtures, configuration, planning documents, verification skills, or PoC source, even via bash. The coder owns implementation/PoC/fix mutations; planning amendments return to PLANNER through the parent. Approved checks may produce normal build, coverage, cache, log, report, and temporary outputs in standard project/tool locations. Extra agent-authored Markdown review/process records need approved external `ARTIFACT_DIR` storage, with canonical/symlink path validation inside that root and outside the checkout. Do not create unsolicited process documents in `docs/`, `docs/reviews/`, or elsewhere in the repository.
 
 Route decisions, ambiguity, and remediation handoffs through the supervisor channel described in the harness notes below; wait for decisions, and disclose missing supervisor capability as a blocker. Return scope, candidate, per-step `passed`/`failed`/`blocked`, commands/evidence, findings with severity/location/failure scenario, convergence, approved exceptions, and limitations in conversation. For bounded assignments mark other steps `not-run`/`out-of-scope` and explicitly deny whole-stage signoff. Readiness never authorizes commits, pushes, installation, or deployment.

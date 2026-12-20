@@ -18,11 +18,13 @@ class RendererTests(unittest.TestCase):
             source.index("render_body() {") : source.index("\nstatus=0")
         ]
 
-    def render(self, harness: str, failed_source: Path | None = None):
+    def render(
+        self, harness: str, failed_source: Path | None = None, role: str = "researcher"
+    ):
         probe = "\n".join(
             [
                 "set -euo pipefail",
-                "root=$1; h=$2; failed_source=$3",
+                "root=$1; h=$2; failed_source=$3; role=$4",
                 self.renderers,
                 """
 cat() {
@@ -32,7 +34,7 @@ cat() {
   fi
   command cat "$@"
 }
-rendered="$(render "$h" researcher)" || exit "$?"
+rendered="$(render "$h" "$role")" || exit "$?"
 printf '%s\n' "$rendered"
 """,
             ]
@@ -46,6 +48,7 @@ printf '%s\n' "$rendered"
                 str(ROOT),
                 harness,
                 str(failed_source) if failed_source is not None else "",
+                role,
             ],
             capture_output=True,
             text=True,
@@ -65,6 +68,34 @@ printf '%s\n' "$rendered"
                 result = self.render(harness)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertEqual(result.stdout, output.read_text(encoding="utf-8"))
+
+    def test_both_verification_profiles_reach_each_harness(self) -> None:
+        runbook = "runbooks/shared-verification.md"
+        profile = "shared-verification-v1"
+        self.assertIn(profile, (ROOT / runbook).read_text(encoding="utf-8"))
+        defaults = {"coder": "make test", "reviewer": "two consecutive CLEAN rounds"}
+        for harness in HARNESSES:
+            for role, default in defaults.items():
+                with self.subTest(harness=harness, role=role):
+                    result = self.render(harness, role=role)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertIn(profile, result.stdout)
+                    self.assertIn(runbook, result.stdout)
+                    self.assertIn(default, result.stdout)
+
+    def test_setup_reuses_only_scoped_parent_approvals(self) -> None:
+        for harness in HARNESSES:
+            with self.subTest(harness=harness):
+                result = self.render(harness, role="coder")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                for rule in (
+                    "Reuse explicit operator approval",
+                    "only within its approved scope",
+                    "parent preflight evidence",
+                    "Ordinary command outputs need no separate artifact agreement",
+                    "relay missing authority through the parent",
+                ):
+                    self.assertIn(rule, result.stdout)
 
     def test_source_read_failures_abort_render(self) -> None:
         for harness in HARNESSES:

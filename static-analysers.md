@@ -16,7 +16,7 @@ Formatting, tests, and code review remain necessary. A formatter is not a substi
 
 Commands below are examples, not commands verified against a particular project. Run tools through the project's selected package manager or environment, with pinned versions and appropriate configuration. `process.md` owns stage timing and gate policy; this guide does not move dependency auditing into Coding.
 
-Route authorized build outputs, test/tool caches, logs, coverage, CRAP reports, and review records through the approved absolute `ARTIFACT_DIR` and its standard subfolders, using the default or an approved alternate run root. Validate destinations inside that root and outside the checkout, including after symlink resolution. Rule source and deliberately authored test fixtures remain repository deliverables; generated run evidence does not.
+Allow normal build outputs, test/tool caches, logs, coverage, and machine analysis reports in standard project/tool locations, including repository-local output folders and owned temporary directories. Do not redirect or reconfigure tools merely for this process. Extra agent-authored Markdown progress/status/review records need approval and external `ARTIFACT_DIR` storage, never new reports in `docs/` or `docs/reviews/`. Validate selected external record/evidence destinations inside that root and outside the checkout, including symlinks. Rule source and deliberately authored test fixtures remain repository deliverables.
 
 ## TypeScript
 
@@ -215,7 +215,7 @@ During Coding:
 - Run configured checks after code simplification.
 - Fix reported issues and rerun checks against the final code.
 - Disclose blockers and incomplete coverage; do not claim checks passed when they did not run successfully.
-- Report results in conversation. Required evidence follows the artifact policy approved during Setup; additional progress or review documentation needs permission and must use the approved external run folders under `~/.local/`, never the repository.
+- Report results in conversation. Normal machine evidence follows project/tool output conventions. Extra agent-authored Markdown progress or review documentation needs permission and approved external `ARTIFACT_DIR` storage, never new process files in repository folders.
 
 ## Semgrep references
 

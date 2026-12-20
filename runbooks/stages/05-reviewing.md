@@ -10,7 +10,12 @@ Read [Reviewing](../../process.md#5-reviewing) in full, target instructions and 
 
 ## Execute
 
-For full Stage 5, execute all six canonical checks **in order**:
+When the operator and assignment select `shared-verification-v1`, execute
+[shared verification](../shared-verification.md). The owner completes the
+machine checks before the three bounded reviews. Each reviewer inspects only
+their assigned scope. The parent validates all six outcomes together.
+
+For the default profile, execute all six canonical checks **in order**:
 
 1. Apply bounded `pr-code-review`: prove causality; route requirements-based red/green fixes to CODER. Require zero OPEN findings and two consecutive CLEAN rounds against green gates for unchanged scope. Use the approved external ledger.
 2. Apply `ac-review` with the brief's resolved absolute `PLANNING_DIR/user-stories.md` argument to every in-scope criterion, including pre-existing behavior. All planning inputs remain read-only; never copy external documents into or commit them to the checkout. Inspect meaningful assertions and fresh passing execution; route gaps to CODER and requirement amendments through the parent to PLANNER.

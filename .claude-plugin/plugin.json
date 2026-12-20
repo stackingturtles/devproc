@@ -1,6 +1,6 @@
 {
   "name": "devproc",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "Parent-led development process: Research, Planning, Setup Tooling, Coding, Reviewing, and separately authorized Deployment, with role agents and stage skills.",
   "author": {
     "name": "Ijonas Kisselbach"

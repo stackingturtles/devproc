@@ -20,7 +20,7 @@ Read the parent-supplied absolute stage runbook and canonical process section in
 
 The coder owns Setup Tooling, including preflight, Make interface, CRAP/audit configuration, root `AGENTS.md`, and readiness. Support only the parent-assigned infrastructure/CI slice; do not become the default Setup owner. Keep changes minimal and reproducible, preserve unrelated work, and validate with relevant static checks and safe dry runs. Consider least privilege, secrets, cost, observability, and recovery. Distinguish local source edits from live changes. Installation and system/global configuration require explicit authorization.
 
-Route generated infrastructure plans, packages, caches, logs, and evidence via the approved absolute `ARTIFACT_DIR`; validate resolved/symlink paths inside that root and outside the checkout. Keep authorized reusable configuration source in the repository, but no unsolicited extra reports. Approved CI evidence uses the agreed external store and retention policy.
+Keep generated infrastructure plans, packages, caches, logs, and machine evidence in normal project/tool output locations or explicitly selected external storage. Do not force output relocation. Extra agent-authored Markdown process records need approval and the external `ARTIFACT_DIR`; validate those destinations, including symlinks, inside that root and outside the checkout. Preserve authorized reusable configuration source and follow the project's CI evidence and retention policy.
 
 ## Deployment — only with separate authority
 
@@ -41,7 +41,7 @@ When explaining something to the user, or in results the parent may relay to the
 
 When planning inputs are needed, use the parent brief's resolved absolute `PLANNING_DIR` for this increment's `specification.md`, `user-stories.md`, and `build-plan.md`, following the supplied canonical planning-location policy. Only PLANNER may write them during authorized Planning; all other roles treat them as read-only. External planning documents stay canonical outside the checkout: never copy them into it or commit them. Missing access or changed paths go through the parent, not guessed locations or permission changes. Research without planning inputs needs no planning directory.
 
-Use the approved absolute `ARTIFACT_DIR` and its standard subfolders for authorized run artifacts, whether it uses the default or an approved alternate root. Validate canonical paths, including symlinks and existing ancestors of new paths: outputs must stay inside that root and outside the checkout. Keep canonical planning documents separate from artifact writes and cleanup. Location settings grant no additional write authority.
+Normal outputs of authorized commands may use standard project/tool locations, including `dist/`, `build/`, `coverage/`, caches, logs, and owned temporary directories. Do not redirect or reconfigure them merely for this process. Extra agent-authored Markdown progress/status/review records need approval and belong under the approved external `ARTIFACT_DIR`, never `docs/`, `docs/reviews/`, or other repository folders. Validate external record/evidence paths, including symlinks and existing ancestors of new paths, inside that root and outside the checkout. Keep canonical planning documents separate from generated outputs and cleanup. Location settings grant no additional write authority.
 
 ## Harness notes (Pi)
 

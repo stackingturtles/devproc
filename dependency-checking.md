@@ -212,7 +212,7 @@ It can be useful for polyglot repositories or a consistent repository-wide inven
 
 `process.md` owns stage timing: Setup configures the checker, and Reviewing runs `make dependency-audit` on the final candidate. Dependency auditing is not part of Coding's completion gate. Dependency fixes return to Coding for tested remediation; Reviewing then repeats the audit and any invalidated checks against the resulting candidate.
 
-Store authorized audit logs, machine reports, and review records only in the standard subfolders of the approved absolute `ARTIFACT_DIR`, never in the repository. Validate canonical destinations, including symlinks, inside that root and outside the checkout. Both default and alternate roots and retention follow the Setup artifact policy. Do not introduce automatic upgrade commands into the audit target.
+Allow audit logs, machine reports, caches, and temporary files in standard project/tool locations without a separate artifact agreement; do not relocate them merely for this process. Extra agent-authored Markdown review/process records need approval and external `ARTIFACT_DIR` storage. Validate selected external record/evidence destinations, including symlinks, inside that root and outside the checkout. Do not introduce automatic upgrade commands into the audit target.
 
 Advisories change even when code does not. A scheduled CI check between releases is useful in addition to change-triggered checks.
 
@@ -226,7 +226,7 @@ Do not suppress advisories, exclude dependencies, weaken thresholds, or accept r
 
 Updates should be the smallest appropriate remediation, with compatibility and regression tests. Do not run blanket automatic-fix commands or force breaking upgrades merely to make an audit pass.
 
-Report findings and validation results in conversation. Required audit records follow the artifact policy approved during Setup; additional progress or review documentation needs permission and must remain outside the repository under the approved `~/.local/` run folders.
+Report findings and validation results in conversation. Normal tool-generated audit outputs follow project conventions. Additional agent-authored progress or review documentation needs permission and approved external `ARTIFACT_DIR` storage; do not create it in `docs/`, `docs/reviews/`, or other repository folders.
 
 ## Limits
 

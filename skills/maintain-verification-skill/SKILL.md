@@ -56,19 +56,21 @@ committed to the checkout. Locate `skills/verify-<project>/SKILL.md` and its `fe
 Several candidates require a choice; none means stop and use
 `create-verification-skill` instead. Do not invent a second map elsewhere.
 
-Use the approved absolute `ARTIFACT_DIR` from the brief, under the
-[artifact policy](../../process.md#external-artifacts-and-review-records).
-Its documented default and an approved alternate root use the same subfolders.
+Preserve standard project/tool locations for builds, coverage, evidence, logs,
+traces, caches, disposable application data, and owned temporary HOME/profile
+directories. Normal outputs of authorized commands need no separate artifact
+agreement; do not force relocation or reconfigure tools for this process.
 
-Validate canonical paths outside the checkout and inside this root, including
-symlinks. Keep all builds, evidence, logs, traces, review notes, caches, disposable
-application data, and temporary HOME/profile directories in appropriate subfolders
-of that run root. Evidence belongs under `verification/`; scratch belongs under
-`scratch/`. Never write run reports into the verification skill, `docs/`, or other
-repository folders, or use arbitrary `/tmp` output paths.
+Extra agent-authored Markdown process records require approval and external
+storage under the [artifact policy](../../process.md#external-artifacts-and-review-records).
+For selected external records/evidence, use the approved absolute `ARTIFACT_DIR`
+from the brief. Validate canonical paths outside the checkout and inside that
+root, including symlinks; use `verification/` and `scratch/` as appropriate.
+Never create extra process reports in the verification skill, `docs/`,
+`docs/reviews/`, or other repository folders.
 
-Use the artifact policy approved during Setup; ask before extra reports or
-unapproved retention. Do not install dependencies, access production/personal
+Follow agreed evidence retention; ask before extra process documents or
+external retention. Do not install dependencies, access production/personal
 sessions, supply secrets, or trigger external side effects without authority.
 The generated skill's actual harness requirements must be present; missing tools
 or prerequisites are blockers, not permission for automatic installation.
@@ -98,6 +100,11 @@ path before calling one missing. Do not redefine intended behavior from code alo
 
 ## 3. Drive the real mapped features
 
+For `shared-verification-v1`, the [verification owner](../../runbooks/shared-verification.md#before-review)
+executes these journeys on the frozen build. Keep the standalone recipe usable.
+Separate the real driver from any suite already covered by the owner's complete
+run. During coding, report the pending execution to the parent.
+
 The coordinator owns live driving, serially, with source readers kept read-only.
 Follow the selected skill's Launch model: a long-lived isolated instance for a
 server/UI, or fresh owned sessions for short-lived CLIs. Full maintenance requires
@@ -110,7 +117,7 @@ Maintain these invariants:
    and again after failed or surprising behavior. If the process is healthy but
    UI state is wedged, reset owned state or relaunch rather than continuing blindly.
 2. **Evidence survives cleanup.** Capture the action and observable result plus
-   required side effects. Verify retained evidence exists at its external path
+   required side effects. Verify retained evidence exists at its documented path
    after every cleanup, including failed attempts.
 3. **Own the lifecycle.** Stop only processes and remove only scratch/fixture
    state the run created. Do not kill by process name, delete retained evidence,
@@ -145,9 +152,9 @@ not before a final drive that leaves processes behind.
 ## 5. Hand off or stop
 
 Reread changed source files, confirm their scope, and report the outcome,
-features/entry points exercised, commands, external evidence paths, limitations,
-and blockers in conversation. Optional concise run notes belong only in the
-approved external artifact folders; do not commit them or generate unsolicited
+features/entry points exercised, commands, machine evidence paths, limitations,
+and blockers in conversation. Extra agent-authored run notes need approval and
+belong only in the approved external artifact folders; do not commit them or generate unsolicited
 reports.
 
 Keep corrections as local source deliverables for the normal review workflow.

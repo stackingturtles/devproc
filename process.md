@@ -23,6 +23,23 @@ Before entering a stage, confirm that its required skills are available under th
 
 The process is harness-neutral. Agent-harness specifics (installation, delegation, the supervisor channel, interviews, tool names) live only in [harnesses.md](harnesses.md) and the generated role agents; this document and the runbooks must not depend on any one harness.
 
+## Verification profiles
+
+The default profile uses the ordered checks and convergence rules below.
+Projects may explicitly adopt [shared verification](runbooks/shared-verification.md)
+in the operator's project policy and parent brief. For `shared-verification-v1`,
+that runbook governs execution order, ownership, evidence reuse and convergence
+in Stages 4 and 5. These differences also apply to remediation and the stage
+skills. All other gates, planning rules and authority boundaries still apply.
+
+During edits the coder runs focused unit and integration tests. The parent
+assigns one owner to the candidate checks, including one complete test run with
+coverage. The full test gate, build, real journeys, measurement and dependency
+audit must pass before three independent read-only reviews begin. One thorough
+clean code review suffices. Require verified closure after fixes. The parent
+combines the six results and runs any separate project security check last.
+An unverified candidate cannot advance to delivery.
+
 ## Process flow
 
 ```mermaid
@@ -55,7 +72,7 @@ Start with the parent-only [development-process router](skills/development-proce
 
 Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. Runbooks are execution aids; the gates and transitions here remain authoritative.
 
-The parent confirms ambiguous stage/feature scope with the user, routes bounded tasks, and pauses at user-approved stop points; it does not autonomously march through all six stages. Research and initial Planning need neither existing planning documents nor a target `AGENTS.md`; Setup bootstraps those project instructions. Before an artifact agreement exists, do not write runtime artifacts without explicit approval; conversation and authorized planning source work may continue.
+The parent confirms ambiguous stage/feature scope with the user, routes bounded tasks, and pauses at user-approved stop points; it does not autonomously march through all six stages. Research and initial Planning need neither existing planning documents nor a target `AGENTS.md`; Setup bootstraps those project instructions. Extra agent-authored process documentation needs approval and agreed external storage. Normal outputs of authorized commands need no separate artifact agreement; conversation and authorized source work may continue.
 
 ## Shared roles and parent handoff contract
 
@@ -68,7 +85,7 @@ Each parent brief must supply:
 - Stage/mode and bounded scope, absolute process-root and target project-root paths, authoritative process sections/runbook, and stage-appropriate inputs. Supply target `AGENTS.md`, the resolved absolute `PLANNING_DIR` and its three document paths when relevant, following [planning-location policy](#planning-directory-planning_dir). Mark absent initial Research/Planning inputs as not-yet-created, not a completion gate. Setup creates/updates target `AGENTS.md`.
 - Allowed edits and prohibited side effects; exact candidate/base/range and included working-tree changes where evidence must be candidate-scoped.
 - Required skill file paths and actual tool/provider capabilities, not just extension/package names.
-- Approved external artifact root, absolute `ARTIFACT_DIR`, output classes, access/retention/cleanup policy, and any ledger permission.
+- Standard project/tool output locations; when extra process records or external evidence are required, the approved external root, absolute `ARTIFACT_DIR`, record classes, access/retention/cleanup policy, and any ledger permission.
 - Result recipient, required evidence, completion criteria, and decisions/authorizations already obtained (with their boundaries).
 
 Global role definitions use these supplied project/process paths; do not assume a relative `../process.md`. Explicitly read applicable `SKILL.md` files and their required references before executing them. An inherited or listed skill catalog exposes names, not executed instructions; a repository `skills/` directory is not automatically discovered. Missing required skills or tools block the affected work. Where a harness supplies per-role tool allowlists, they are strict: installed extensions do not override them. Where it does not, role/edit boundaries remain mandatory instructions, not enforced tool isolation or separate sandboxes. Preflight and disclose the distinction; work requiring enforced isolation is blocked if unavailable. A named tool requires a loaded provider. Harness-specific provider and acceptance settings are documented in [harnesses.md](harnesses.md); none of them grants sandboxing or permission.
@@ -226,6 +243,17 @@ This stage is typically executed once per project. Later iterations reuse the en
 
 Setup covers both the agent's capabilities and the tools available in the project environment. Installing agent extensions alone is not sufficient. Preflight actual registered tools/providers and usable stage skills. Required installations or system/global configuration changes need explicit authorization through the parent; missing permission blocks readiness, not permission to install automatically.
 
+The parent supplies any current operator approvals and evidence for capabilities
+only the parent can check. Reuse an approval for the same project, action and
+limits, including an agreed rule for allocating private run directories. Ask
+only for missing authority or a change of scope. A ticket, a path or the
+presence of a tool cannot grant permission.
+
+The coding agent checks the local tools and identifies any missing or stale
+evidence to the parent. Registration alone cannot establish that an external
+provider works. The parent resolves technical checks directly and involves the
+operator only for decisions or access the team cannot supply.
+
 ### Agent harness capabilities
 
 The coding agent's harness must supply the capabilities listed for it in [harnesses.md](harnesses.md): delegation with fresh and resumable child context, a supervisor channel, structured user questions, web search/fetch for Research, and code editing and language-server support as applicable. A harness without a section there is unsupported until one is added.
@@ -252,9 +280,9 @@ Prepare the project environment with the tools appropriate to the selected langu
 
 Define a project-root `Makefile` with standard targets: `make help`, `make build`, `make test`, `make lint`, `make static-analysis`, `make format`, `make format-check`, `make dependency-audit`, `make quality-crap-test`, `make quality-crap`, and `make quality-crap-report`. Delegate to the actual language and project tools rather than duplicating their behavior. Select static analysis tools using `static-analysers.md` and dependency vulnerability tools using `dependency-checking.md`. For polyglot projects, each target must cover all relevant components.
 
-Declare command targets `.PHONY` and preserve underlying tool failures so failed checks produce a failing target. Validation commands must not modify source, requirements, or lockfiles; approved caches and machine evidence are written only to the external artifact area below. `make format` is an intentional source-editing command, distinct from `make format-check`. `make dependency-audit` must not automatically upgrade dependencies.
+Declare command targets `.PHONY` and preserve underlying tool failures so failed checks produce a failing target. Validation commands must not modify source, requirements, or lockfiles; normal build outputs, coverage, caches, logs, machine reports, and temporary files are allowed in the project's or tool's usual locations. `make format` is an intentional source-editing command, distinct from `make format-check`. `make dependency-audit` must not automatically upgrade dependencies.
 
-Make targets must accept a common absolute `ARTIFACT_DIR` for the current run and route compiled output, generated bundles, logs, coverage, reports, and tool scratch/cache directories into its appropriate subfolders. Map language-specific output flags and environment variables behind the targets. If a required tool cannot avoid repository-local generated output, resolve that tooling limitation before claiming setup is complete rather than quietly ignoring this policy.
+Preserve existing project/tool output conventions, including `dist/`, `build/`, `coverage/`, caches, and temporary directories. Do not retrofit tools or Make targets to redirect these outputs merely to comply with this process. If the project supports an `ARTIFACT_DIR` override and an authorized task needs external outputs, document and use that mapping; inability to redirect ordinary outputs is not a readiness blocker.
 
 Implement the three `quality-crap` targets with the collection, adapter-testing, and report-regeneration contracts in `runbooks/CRAP-runbook.md`, including authorized artifact storage and input validation. Reviewing requires every eligible production function in the configured measurement scope to have an unrounded CRAP score strictly below 30; configure this explicit project policy rather than relying on the runbook's default hotspot or ratchet policy.
 
@@ -262,7 +290,11 @@ Setup configures the targets; Reviewing (Stage 5) executes CRAP measurement and 
 
 ### External artifacts and review records
 
-`ARTIFACT_DIR` is the approved absolute root for one run's build-time artifacts and review documents, always outside the checkout. Its default is `~/.local/state/agent-workflows/<project-key>/<run-id>/` (expand `~` to an absolute path). Setup's artifact agreement may approve a different absolute run root. Both use the same subfolder layout:
+Normal tool outputs may use standard project or tool locations, including repository-local `dist/`, `build/`, `coverage/`, report/cache folders, and owned temporary directories such as those under the system temporary directory. Authorization to run a build, test, analysis, or verification command covers its normal generated outputs. Do not move those outputs, change tools, or demand a separate artifact agreement solely because they are inside the checkout. Follow existing project conventions for generated files; permission to produce them does not imply permission to commit them.
+
+Keep progress and findings in conversation by default. Do not create extra agent-authored Markdown progress logs, status reports, review reports, or ledgers in `docs/`, `docs/reviews/`, or other repository folders. These process records require explicit user permission or a defined agreement approved during Setup. This restriction does not prohibit ordinary tool-generated reports or requested source documentation. Tool-generated reports may remain in their usual output directories even when they use Markdown.
+
+`ARTIFACT_DIR` is the approved absolute external root for those process records and any evidence explicitly selected for external retention. It is not a mandatory destination for ordinary build outputs. Its default is `~/.local/state/agent-workflows/<project-key>/<run-id>/` (expand `~` to an absolute path). The agreement may approve a different absolute run root. Use the relevant subfolders from this layout; builds, coverage, logs, and scratch use it only when external storage is selected:
 
 ```text
 ARTIFACT_DIR/
@@ -275,11 +307,11 @@ ARTIFACT_DIR/
 └── scratch/
 ```
 
-Use a project key that distinguishes checkouts, not just their display names, and a unique run ID for the default; an alternate root must provide equivalent checkout/run separation. Record the resolved absolute `ARTIFACT_DIR` in the brief and pass it to Make targets and tools. A location alone is not write permission. Resolve the root and output paths canonically and reject destinations outside this approved root or inside the checkout, including through symlinks. For new paths, validate the nearest existing ancestor and revalidate after creation; stop if the approved root or containment changes. Keep artifact destinations separate from canonical planning documents. Do not use repository-local `dist/`, `build/`, coverage/report folders, `docs/reviews/`, or arbitrary `/tmp` locations for these outputs.
+For external storage, use a project key that distinguishes checkouts, not just their display names, and a unique run ID for the default; an alternate root must provide equivalent checkout/run separation. Record the resolved absolute `ARTIFACT_DIR` in the brief. A location alone is not write permission. Resolve external record/evidence paths canonically and reject destinations outside this approved root or inside the checkout, including through symlinks. For new paths, validate the nearest existing ancestor and revalidate after creation; stop if the approved root or containment changes. Keep all generated outputs and cleanup separate from canonical planning documents, and remove only owned disposable files.
 
-During Setup, agree the required artifact classes, review-ledger path, access controls, retention, and cleanup policy once with the user. Approval then covers those defined outputs across authorized runs; it is not permission for unsolicited progress reports or arbitrary extra documents. Review ledgers belong in an approved `reviews/` subfolder and may be retained across rounds; record their scope and keep earlier evidence rather than overwriting unrelated runs. Retain CI evidence in a user-approved external store populated from this layout, never by committing generated reports.
+During Setup, record normal tool output conventions. If process records or externally retained evidence are needed, agree their classes, review-ledger path, access controls, retention, and cleanup policy once with the user. Approval then covers those defined records across authorized runs; it is not permission for unsolicited progress reports or arbitrary extra documents. Review ledgers belong in an approved external `reviews/` subfolder and may be retained across rounds; record their scope and keep earlier evidence rather than overwriting unrelated runs. Retain CI evidence according to the project's existing artifact policy; do not commit extra process reports.
 
-The agreement may also approve access to a stable external parent directory containing multiple per-run `ARTIFACT_DIR`s, so harness settings need not change on every run. Record that parent's canonical absolute path and access scope separately from the current `ARTIFACT_DIR`. Parent-directory access does not authorize output outside the assigned run directory or changes to other runs; per-run containment, ownership, and retention rules still apply.
+The agreement may also approve access to a stable external parent directory containing multiple per-run `ARTIFACT_DIR`s, so harness settings need not change on every run. Record that parent's canonical absolute path and access scope separately from the current `ARTIFACT_DIR`. Parent-directory access does not authorize external records/evidence outside the assigned run directory or changes to other runs; per-run containment, ownership, and retention rules still apply. These external-storage rules do not relocate normal project/tool outputs.
 
 Specifications, user stories, and build plans are source deliverables, not generated run artifacts. By default they remain in the repository; the approved external mode keeps them only in the supplied `PLANNING_DIR`, under the [planning-location policy](#planning-directory-planning_dir). Reusable skill files, maintained feature maps, and authorized test sources/fixtures remain project source in the repository. Feature maps belong beside the project verification skill at `skills/verify-<project>/features/`; they describe how to verify behavior, not the results of a particular run.
 
@@ -287,11 +319,11 @@ Specifications, user stories, and build plans are source deliverables, not gener
 
 Create or update `AGENTS.md` at the project root to document this process and the project's actual languages and tooling. Document the Makefile targets and their underlying tools, including setup commands as applicable. Record the CRAP language/component profiles, pinned tools, production measurement scope, coverage basis, exclusions, and strict unrounded `<30` policy. Identify the project's verification skill path, normally `skills/verify-<project>/SKILL.md`, its maintained feature map, and the planned Coding-stage creation or maintenance task. Document the external artifact root, Make output variables, approved artifact classes, ledger location, and retention policy. Record stage responsibilities: Setup configures tooling; Coding implements, maintains the verification skill, and remediates with test, lint, static-analysis, and format-check validation; Reviewing independently assesses that skill and verifies the exact candidate through all six checks in Stage 5, with reviewers verifying and coding agents making fixes. Record the feature-document structure above, specification-led changes and alignment of the three planning documents, and the requirement to keep the required harness capabilities available and role agents enabled. Add any harness-specific instruction entry point or project settings that [harnesses.md](harnesses.md) lists for the harness in use.
 
-Record `PLANNING_DIR` or its per-increment selection rule, the fixed three filenames, canonical path validation, and read-only access outside authorized PLANNER work. Record the approved absolute `ARTIFACT_DIR` or run-root allocation rule and its standard subfolders; an alternate root must be explicitly covered by the artifact agreement. Distinguish external canonical planning inputs from generated artifacts and their cleanup. Carry the actual resolved paths in each brief rather than leaving placeholders for workers to guess.
+Record `PLANNING_DIR` or its per-increment selection rule, the fixed three filenames, canonical path validation, and read-only access outside authorized PLANNER work. Record normal tool output locations and any approved absolute `ARTIFACT_DIR` or allocation rule for external records/evidence; an alternate external root must be covered by that agreement. Distinguish external canonical planning inputs from generated artifacts and their cleanup. Carry relevant resolved paths in each brief rather than leaving placeholders for workers to guess.
 
 Include this rule:
 
-> Do not create or persist progress logs, status reports, review reports, or similar process documentation without explicit user permission or the artifact policy approved during Setup. All authorized build-time artifacts and review documents must live under the approved external `ARTIFACT_DIR`, never in the repository. Report progress and review findings in conversation by default; permission to implement or review is not blanket permission to create additional documents.
+> Report progress and review findings in conversation by default. Do not create extra agent-authored Markdown progress logs, status reports, review reports, or ledgers in `docs/`, `docs/reviews/`, or elsewhere in the checkout. Such process records need explicit permission or the agreement approved during Setup and belong under the approved external `ARTIFACT_DIR`. Normal build outputs, coverage, caches, logs, tool-generated reports, and owned temporary files may use standard project/tool locations without a separate artifact agreement. Permission to implement or review is not blanket permission to create additional process documents.
 
 The three required planning documents remain expected outputs of Planning; they are not prohibited extra reports. The project verification skill and its maintained feature map are required Coding outputs, not permission to create extra reports.
 
@@ -302,7 +334,7 @@ Before Coding begins, confirm that:
 - The harness capabilities required by [harnesses.md](harnesses.md) are installed and usable; instruction-based role boundaries are distinguished from enforced restrictions, and any required isolation is available.
 - The five role agents are discoverable and enabled.
 - The project-specific tools and stage-required skills are available under their documented names and usable from the project environment.
-- The external artifact root, output routing, review-ledger permission, and retention policy are agreed; missing permission is surfaced before implementation.
+- Normal project/tool output conventions are documented; where external records/evidence are required, their root, review-ledger permission, and retention policy are agreed. Missing external storage blocks only affected record/evidence work, not ordinary builds or tests.
 - The brief identifies the resolved absolute `PLANNING_DIR` and its aligned documents; required reads and Planning-only writes are available within the approved scope, including for an external location.
 - Project-root `AGENTS.md` exists, is current, and documents the process rules and project-specific tooling and commands.
 - The project-root `Makefile` exists with the standard targets configured for the project's relevant components and underlying tools, including `dependency-audit` and the three `quality-crap` targets; running the audit or collecting project CRAP coverage is not a Setup readiness requirement.
@@ -311,6 +343,9 @@ Before Coding begins, confirm that:
 This section defines the required setup, not an installation procedure or a claim that the current environment has already been verified.
 
 ## 4. Coding
+
+For `shared-verification-v1` follow the [profile handoff](runbooks/shared-verification.md#while-coding)
+instead of repeating the default full validation and skill execution below.
 
 ### Purpose and inputs
 
@@ -341,7 +376,7 @@ Before completing Coding, the coding agent checks for `skills/verify-<project>/S
 - **No project verification skill:** run [create-verification-skill](skills/create-verification-skill/SKILL.md) to create it and seed its maintained feature map.
 - **An existing project verification skill:** run [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md) to check its source descriptions, harness, and feature map against the current requirements and implementation. Do not skip maintenance merely because the skill file exists.
 
-Ground expected outcomes in the specification and acceptance criteria established during Planning. Use the actual project build, installation, and user-facing runtime paths; do not generate a checklist that simply mirrors current implementation behavior. Exercise the generated skill before handoff, and record unverified environments or prerequisites honestly. Write run evidence only under the approved external artifact root. Skill creation/maintenance does not authorize production access, installation, purchases, commits, pushes, or PR creation.
+Ground expected outcomes in the specification and acceptance criteria established during Planning. Use the actual project build, installation, and user-facing runtime paths; do not generate a checklist that simply mirrors current implementation behavior. Exercise the generated skill before handoff, and record unverified environments or prerequisites honestly. Use normal project/tool locations for machine evidence, or approved external storage when selected; extra agent-authored process records follow the external-record policy. Skill creation/maintenance does not authorize production access, installation, purchases, commits, pushes, or PR creation.
 
 Keep changes to the skill, feature map, and owned harness bounded. If maintenance exposes a product defect, return it to the normal tested Coding remediation process; do not rewrite expected behavior to hide the defect. Revalidate affected tests and project gates after any remediation. Reviewing independently judges the skill's relevance and executes it on the review candidate.
 
@@ -360,13 +395,17 @@ Keep progress and results in conversation under the existing no-extra-reports ru
 
 ## 5. Reviewing
 
+For `shared-verification-v1` use the [profile execution order](runbooks/shared-verification.md#before-review).
+The step numbers below identify required outcomes. The default execution order
+and two-round rule apply to projects using the default profile.
+
 ### Purpose and responsibilities
 
 Review the exact current candidate against the specification, user-story acceptance criteria, and project gates. The reviewing agent verifies evidence and reports findings; the coding agent writes tests and mutates implementation to address validated findings. Record the candidate revision and included working-tree changes so results cannot be attributed to different code. Execute the six steps in order; later fixes must not invalidate earlier evidence unnoticed.
 
-Keep results in conversation by default. Use the artifact policy approved during Setup for coverage/CRAP outputs, verification evidence, and the persistent review ledger; all live under the approved external `ARTIFACT_DIR`. Obtain explicit approval for any additional artifact class or retention. Never write review records to `docs/reviews/` or another repository path. If required permission is missing, disclose the blocked step rather than claiming completion.
+Keep results in conversation by default. Coverage, CRAP outputs, verification evidence, caches, and temporary files may use normal project/tool locations. The persistent review ledger and extra agent-authored Markdown process records require approved external storage under `ARTIFACT_DIR`; do not write them to `docs/reviews/` or another repository path. Obtain approval for additional process documents or external retention. If required record/evidence permission is missing, disclose the affected blocked step rather than claiming completion; ordinary tool outputs do not need a separate artifact agreement.
 
-The reviewing agent does not edit product code, tests, or the verification skill. It asks the coding agent to author PoC tests and remediate findings, then independently inspects and executes the evidence using approved external scratch/output paths. Read-only review means no source mutation, not a prohibition on explicitly approved test execution and external machine evidence.
+The reviewing agent does not edit product code, tests, or the verification skill. It asks the coding agent to author PoC tests and remediate findings, then independently inspects and executes the evidence using normal project/tool scratch/output paths or approved external storage. Read-only review means no source mutation, not a prohibition on authorized test execution and its normal generated outputs.
 
 ### Step 1 — Bounded code review and proven fixes
 
@@ -426,7 +465,7 @@ Deploy the software product, or an update to an existing product, to its intende
 
 Passing review establishes technical readiness; it does **not** authorize deployment. Obtain explicit user approval for the target environment and deployment action. Identify the responsible deployment operator and recovery owner, normally using the infrastructure agent for authorized automation. Do not infer permission to commit, push, publish a release, access production, or run migrations from a green review.
 
-Before deployment, identify the exact reviewed revision, build configuration, and release artifact or image digest. Deploy the verified artifact rather than silently rebuilding a different candidate. If a target-specific rebuild is necessary, verify its identity and applicable checks before delivery. Keep generated packages, build logs, and release evidence in the approved external artifact area.
+Before deployment, identify the exact reviewed revision, build configuration, and release artifact or image digest. Deploy the verified artifact rather than silently rebuilding a different candidate. If a target-specific rebuild is necessary, verify its identity and applicable checks before delivery. Keep generated packages, build logs, and machine release evidence in the project's normal output locations or approved external storage; extra process documentation still needs approval.
 
 ### Delivery and recovery
 

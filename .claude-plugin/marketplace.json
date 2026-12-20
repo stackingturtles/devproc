@@ -7,7 +7,7 @@
   "plugins": [
     {
       "name": "devproc",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "source": "./",
       "description": "Parent-led development process library with role agents and stage skills."
     }

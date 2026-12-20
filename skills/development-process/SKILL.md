@@ -29,6 +29,8 @@ These names refer to role agents generated from [roles/](../../roles/) for each 
 
 Use one writer per checkout and one serial live driver. Start fresh child context at responsibility changes, especially reviewer independence. Resume the same worker only for a bounded coherent ongoing task. Fork is exceptional for genuinely needed history, not a token-saving default. Leaf roles do not delegate. Supply absolute process/runbook/project paths to global profiles; never rely on paths relative to their installed directory.
 
+During Planning, present PLANNER's [lightweight specification review](../../process.md#lightweight-specification-review) to the user after drafting and before story extraction. Keep the increment, revision, explanation and ranked assumptions together. Offer acceptance, revision or full viewing. Relay the user's actual reply with the matching revision. Resume story work only on explicit acceptance of the current proposal within authorized scope. Repeat for material changes.
+
 Preflight whether role restrictions are enforced by the harness or supplied as instructions; disclose limitations and block work that requires unavailable enforced isolation. For decisions and interviews, follow the harness's native messaging or documented stop-and-return exchange. In the latter case, obtain the user's answers in the parent session and resume the same child for its bounded task; a returned question is not task completion or permission to proceed.
 
 ## Task brief template

@@ -1,0 +1,1 @@
+- **Specification review.** Send the review through `contact_supervisor` as `need_decision`. Include the three actions and wait for the parent to relay the user's decision on this revision before deriving stories.

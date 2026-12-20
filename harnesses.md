@@ -27,6 +27,10 @@ For settings that persist across runs, the artifact agreement may approve a stab
 
 Preflight access to external planning files for every relevant role. Only PLANNER writes them during authorized Planning; the other roles read them. Supply the required access through the harness's supported controls without silently broadening permissions. If read-only access is instruction-based rather than enforced, disclose that limitation; required enforced isolation remains a blocker. Never copy external planning files into the checkout as an access workaround. Keep them separate from artifact writes and cleanup.
 
+## Relaying a specification review
+
+The parent presents the [lightweight specification review](process.md#lightweight-specification-review) in the main conversation or, where connected and authorized, via Slack or an operator interface. Keep the explanation and assumptions together. Ask “Does this match what you want?” and offer **Accept and continue**, **Request revisions** and **View full specification**. Plain text works without buttons. Match the user's reply to the increment and revision before relaying it. If the channel cannot identify which review was answered, clarify with the user.
+
 ## Pi
 
 **Install.** Install globally: `pi-web-access`, `pi-subagents`, `@juicesharp/rpiv-ask-user-question`, `@narumitw/pi-lsp`, and `pi-hashline-edit-pro`. With separate authorization, install or update the generated agents from [harness/pi/agents/](harness/pi/agents/) into `~/.pi/agent/agents/`, reload Pi, and check the exact discoverable/enabled agents, required skills, tools, and loaded providers. Subagents must remain enabled whenever Pi is running.
@@ -45,6 +49,8 @@ If you register the router through supported Pi configuration, keep the bundled 
 | Web | Providers registering `web_search`, `fetch_content`, `get_search_content`, `source_check` (from `pi-web-access`) |
 | Editing / LSP | `pi-hashline-edit-pro`, `@narumitw/pi-lsp` |
 | Skill names | Exact names, for example `pr-code-review` |
+
+**Planning.** Use `interview_request` for interview rounds. For the drafted specification, PLANNER sends the review through `contact_supervisor` as `need_decision`. The parent obtains and relays the user's response before story work can begin.
 
 **Provider and settings notes.**
 - `inheritSkills: true` exposes a catalog, not executed instructions.
@@ -77,7 +83,7 @@ The plugin provides the 11 skills under [skills/](skills/) and the five role age
 | Editing / LSP | Built-in `Edit`/`Write`. Optional code-intelligence (LSP) plugins for the project's languages. |
 | Skill names | Plugin-namespaced, for example `devproc:pr-code-review`. This satisfies the process's exact-name requirement. |
 
-**Interviews.** Children cannot interview the user. During Planning, the parent reads [grill-with-docs](skills/grill-with-docs/SKILL.md) and runs the grilling rounds with the user in the main session. A fresh `devproc:planner` then writes the three documents from the recorded decisions and returns any remaining questions as one `NEEDS_DECISION` round. The parent also relays mid-task decisions for the other roles this way.
+**Interviews.** Children cannot interview the user. During Planning, the parent reads [grill-with-docs](skills/grill-with-docs/SKILL.md) and runs the grilling rounds with the user in the main session. A fresh `devproc:planner` drafts the specification from the recorded decisions. Resolve remaining interview questions first. The planner then returns the specification review as a separate `NEEDS_DECISION`. The parent uses `SendMessage` to relay the user's reply to the same planner. Story work waits for explicit user acceptance of the current revision.
 
 **Skills marked `disable-model-invocation`** (`grill-me`, `grill-with-docs`, `create-verification-skill`, `maintain-verification-skill`) can only be invoked by the user as slash commands. The parent and children read their `SKILL.md` files directly, which the process already requires.
 
@@ -130,7 +136,7 @@ Codex identifies each role by the TOML `name`: `devproc_coder`, `devproc_infra`,
 | Editing / LSP | Native patch/edit and shell tools within the brief and parent permissions; language-server support only when actually available. |
 | Skill names | Exact skill names such as `pr-code-review`; always read the required files at the supplied absolute paths. Built-in `/review` is not the process's `pr-code-review` skill or six-check Reviewing stage. |
 
-**Interviews and decisions.** The parent reads [grill-with-docs](skills/grill-with-docs/SKILL.md), runs the interview rounds with the user in the main session, and supplies the decisions to a fresh `devproc_planner`. The child writes the three aligned documents and relays any remaining frontier questions with recommendations. Native messaging is a coordination channel, not user approval: the child waits for answers before dependent work. If messaging or waiting for a reply is unavailable, the child stops and returns a `NEEDS_DECISION` section with numbered questions, recommended answers, and blocked work. The parent obtains the user's answers and resumes the same child for its bounded task, relaying answers verbatim. Never treat a returned question as completion, silence as consent, or a message acknowledgment as an answer.
+**Interviews and decisions.** The parent reads [grill-with-docs](skills/grill-with-docs/SKILL.md), runs the interview rounds with the user in the main session, and supplies the decisions to a fresh `devproc_planner`. The child drafts the specification, relays any remaining interview questions with recommendations and sends the specification review as a separate decision. Wait for explicit user acceptance of the current revision before deriving stories. Native messaging is a coordination channel, not user approval: the child waits for answers before dependent work. If messaging or waiting for a reply is unavailable, the child stops and returns a `NEEDS_DECISION` section with numbered questions, recommended answers, and blocked work. The parent obtains the user's answers and resumes the same child for its bounded task, relaying answers verbatim. Never treat a returned question as completion, silence as consent, or a message acknowledgment as an answer.
 
 **Target project setup** (CODER during Setup, within authorized file scope):
 

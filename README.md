@@ -154,12 +154,34 @@ Use these prompts one at a time, reviewing results before continuing. Scope exam
 > Explore account-registration approaches and tradeoffs. Return sourced options in conversation. Do not implement or write runtime artifacts without approval.
 
 **2. Planning**
-> Use PLANNER to interview me and define a bounded account-registration increment. Write the specification, derive and rate the stories, then build the ordered plan. Stop for my review; no Setup or Coding yet.
+> Define a bounded account-registration increment with me. Have PLANNER draft the specification and show me the short review. Once I accept, derive and rate the stories and build the ordered plan. Stop before Setup or Coding.
+
+The [lightweight specification review](process.md#lightweight-specification-review) lets you check the agent's understanding in one message. You can open the full specification at any point.
+
+> **Account registration · revision 1**
+>
+> **What** — Visitors can create an account with email and password and sign back in. Billing and social login are out of scope.
+>
+> **Why** — New customers can get started without waiting for staff to create an account.
+>
+> **How** — A sign-up form uses our existing sign-in service. We'll check that a new user can return and that a second sign-up with the same email leaves the original account intact.
+>
+> **Assumptions, highest impact first**
+> 1. We assume one email address per person, which would limit a family sharing an address to one account.
+> 2. We expect visitors to be comfortable creating a password, or they may abandon sign-up.
+> 3. If visitors don't look for registration under “Sign in” as we expect, we'll need a more visible link.
+>
+> Does this match what you want?
+>
+> **Accept and continue** · **Request revisions** · **View full specification**
+
+You can reply “Accept and continue” or correct a specific assumption, such as “Families share an email address, so each person needs their own username.” A correction leads to a revised specification and a fresh review. Only explicit acceptance of the current revision allows the agreed story work to proceed.
 
 With the default `PLANNING_DIR` for this example, the three target-project documents are `docs/account-registration/specification.md`, `docs/account-registration/user-stories.md`, and `docs/account-registration/build-plan.md`. If the brief supplies another planning directory, use its three canonical files instead.
 
-To change intent later:
-> Add email verification to the specification through Planning. Resolve decisions with me, regenerate and review the derived stories and build plan, and stop before affected implementation.
+Changes to the agreed scope also go through this review.
+
+> Add email verification to the specification through Planning. Show me the revised explanation and assumptions. Once I accept, update and review the stories and build plan, then stop before implementation.
 
 **3. Setup Tooling**
 > Use CODER to prepare the approved target project, create/update its AGENTS.md and tooling, and agree external artifact permissions. Ask before installations or global changes. Report readiness/blockers; stop before Coding.

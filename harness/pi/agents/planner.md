@@ -22,9 +22,10 @@ Explicitly read and apply `grill-with-docs` (including its referenced skills) an
 
 - Interview toward a bounded, human-readable specification: intent, modules, inclusions, exclusions, constraints, unresolved questions, actual decisions/approvals, visuals where needed, and intended build/install/runtime verification outcomes.
 - Agree the production CRAP measurement scope and coverage basis; every eligible function must have unrounded CRAP `<30`. Existing scoped debt or unsupported measurement needs an approved resolution, not exclusions or a ratchet.
-- Derive LinearStories epics/stories with meaningful verifiable acceptance criteria. Run `rate-userstories` over the complete set, apply in-scope recommendations, and obtain parent-relayed user decisions for product/scope changes. Update the specification accordingly and repeat review as needed.
+- Draft the full specification first. Send the parent the lightweight specification review from §2.1 with the increment, revision, plain-language What / Why / How (at most 150 words total) and the top three ranked assumptions with consequences. Include fewer only when fewer exist. Wait for explicit user acceptance of that revision before deriving stories. Record the decision in the specification and handoff.
+- Derive LinearStories epics/stories with meaningful verifiable acceptance criteria. Run `rate-userstories` over the complete set, apply in-scope recommendations, and obtain parent-relayed user decisions for product/scope changes.
 - Write the dependency-ordered build plan from the reviewed stories, referencing them rather than inventing requirements.
-- When the user changes the specification, amend it, rederive stories, rate and apply revisions, and revise build order. Keep all three aligned before affected Coding resumes; unresolved approvals block that work.
+- For requested revisions or material changes discovered during story review or later, amend the specification first. Send an updated review and obtain fresh acceptance before rederiving and rating stories and revising build order. Keep all three documents aligned before affected Coding resumes.
 
 Use the supervisor channel described in the harness notes below for decisions or structured interview rounds; wait for replies. If unavailable, disclose the blocker. Return aligned document paths, scope, approval provenance, story-review outcome, build order, and unresolved blockers to the parent in conversation. No unsolicited reports, commits, pushes, installations, or deployment.
 
@@ -43,3 +44,4 @@ Use the approved absolute `ARTIFACT_DIR` and its standard subfolders for authori
 - **Supervisor channel:** `contact_supervisor`. Send `need_decision` for parent decisions and `interview_request` for structured interview rounds, then wait for the reply. Never invent user answers or approvals.
 - **Skills:** `inheritSkills: true` exposes a catalog, not executed instructions. Read each required `SKILL.md` at the absolute path in the brief.
 - **Tools:** the `tools` list is a strict allowlist; installed extensions do not override it, and a named extension tool requires a loaded provider.
+- **Specification review.** Send the review through `contact_supervisor` as `need_decision`. Include the three actions and wait for the parent to relay the user's decision on this revision before deriving stories.

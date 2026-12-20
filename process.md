@@ -113,7 +113,7 @@ Planning must state both what is included and what is excluded. For example, an 
 
 ### Required documents
 
-Every execution of Planning produces three documents:
+A completed Planning iteration produces three documents. Draft the specification first and wait for [user acceptance](#lightweight-specification-review) before deriving the other two.
 
 1. **Specification of work** — the human-readable definition of the feature or set of features.
 2. **Epics and user stories** — an agent-oriented breakdown with verifiable acceptance criteria, using the [LinearStories format](https://linearstories.com/llms.txt).
@@ -142,7 +142,7 @@ Externally supplied planning documents remain canonical outside the checkout: ne
 
 ### 2.1 Specification of work
 
-The specification is the primary document for human consumption and review. It explains the intended outcome, the scope of the work, and the boundaries of the current iteration.
+The full specification records the intended outcome, scope and boundaries of the current iteration. By default, the user reviews a short explanation of that specification and can read the full document at any time.
 
 The agent generates the specification by taking the user through the **`grill-with-docs` skill**. The resulting document should capture:
 
@@ -157,6 +157,24 @@ The agent generates the specification by taking the user through the **`grill-wi
 Agree the CRAP production measurement scope and available language-specific coverage profile during Planning, then finalize the tooling in Setup. Identify known existing debt and unsupported measurement regions early. If the strict `<30` gate cannot be met within the proposed work, resolve the scope and necessary remediation with the user before Coding; do not silently exclude difficult functions or substitute a no-regressions policy.
 
 Visual material may include diagrams, interface mockups, screenshots showing how the interface should look, and screenshots of other products. References to other products provide inspiration and context, not instructions to copy them.
+
+#### Lightweight specification review
+
+After the interview, PLANNER drafts the full `specification.md`. Before deriving stories, PLANNER sends the parent one plain-language message naming the increment and specification revision (for example, “Account registration · revision 2”). Give each revised proposal a distinct revision and answer three questions.
+
+- **What** will the user be able to do or observe? Mention significant exclusions.
+- **Why** does this matter to the user?
+- **How** will it work, and how will we check the outcome?
+
+Use **at most 150 words total** for these three answers. Then list the **top three assumptions**, starting with the one that would matter most if wrong. Weigh impact, uncertainty and the cost of changing course. In one sentence each, state the assumption and what would change if it proved false. If there are fewer than three, give only those that exist or say “None”. Keep the full set in the specification. Check observable facts and distinguish agreed decisions from assumptions. Raise unresolved choices, blockers and required permissions explicitly with the user before seeking acceptance.
+
+The parent presents the message and offers three actions in the same conversation. The user can reply in their own words.
+
+- **Accept and continue** — The user explicitly confirms the agent understands the request. The parent relays the reply and the revision it refers to. PLANNER records the reviewer, accepted revision and scope in the specification and includes the decision in the handoff. Continue only with the remaining authorized Planning work, respecting agreed stop points and separate approvals.
+- **Request revisions** — Resolve the feedback, amend the full specification first, then send a fresh review highlighting what changed. Wait for acceptance of the new revision.
+- **View full specification** — Provide the current document through an authorized link, path or conversation. Keep the decision open.
+
+Reading the full document is optional. The user need not repeat the revision number if the context clearly identifies it. Silence, timeouts, acknowledgments, interview answers and acceptance of a superseded revision do not count. Clarify ambiguous replies and keep dependent work paused. The review lives in conversation and requires no fourth document.
 
 ### 2.2 Epics and user stories
 
@@ -185,18 +203,18 @@ The build plan is produced from the reviewed and revised stories, not from an ea
 
 1. Define a bounded increment with the user through `grill-with-docs`.
 2. Generate the specification of work, including its exclusions and supporting visuals.
-3. Have the user review and refine the specification.
+3. Obtain explicit user acceptance through the [lightweight specification review](#lightweight-specification-review). Honor any agreed stop here.
 4. Extract epics and user stories in LinearStories format.
 5. Review the stories with `rate-userstories`.
-6. Apply recommendations and resolve tensions or contradictions with the user, updating the specification when required.
+6. Apply recommendations and resolve tensions or contradictions with the user. For material changes, update the specification and repeat step 3 before revising the stories.
 7. Bring the stories into alignment with the revised specification and repeat the story review as needed.
 8. Produce the ordered build plan from the reviewed stories.
 
 ### Changes to planned work
 
-The specification of work is the source of truth for human intent. Human changes are normally made there, rather than directly in the agent-oriented documents.
+Amend the specification first. If the outcome, scope, constraints, approach, substantive assumptions or verification criteria change, pause affected work and repeat the [lightweight specification review](#lightweight-specification-review). This applies even when a change emerges during story review or a later stage. Wording or formatting corrections that preserve meaning need no new acceptance.
 
-When the specification changes, repeat the derivation and review process: revise the epics and user stories, run `rate-userstories`, apply the resulting recommendations, and revise the build plan. Keep all three documents aligned before continuing implementation of the affected work.
+Once the revised intent is accepted, rederive the epics and user stories, run `rate-userstories` on the full set, apply the resulting recommendations and revise the build plan. Keep all three documents aligned before resuming affected implementation.
 
 ## 3. Setup Tooling
 

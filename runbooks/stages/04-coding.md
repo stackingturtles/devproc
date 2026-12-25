@@ -10,16 +10,18 @@ Read [Coding](../../process.md#4-coding) in full, target `AGENTS.md`, and curren
 
 ## Execute
 
-For `shared-verification-v1`, use [the shared handoff](../shared-verification.md#while-coding)
-for steps 3 and 4. Simplify changes, run focused unit and integration tests,
-maintain the skill and identify pending checks. The assigned owner runs full
-validation and the real journeys once on the frozen candidate. Use this same
-split for remediation. The procedure below otherwise applies as written.
+Follow [the shared handoff](../shared-verification.md#while-coding), the
+default profile. The assigned owner runs full validation and the real journeys
+once on the frozen candidate. When the assignment names `independent-rerun-v1`,
+the [independent rerun runbook](../independent-rerun.md) replaces the gate
+split in steps 3 and 4. For a small change, the accepted change brief replaces
+the planning documents in step 1; follow the [small-change runbook](../small-change.md).
 
 1. Identify allowed stories, edits, candidate, and build order using the brief's resolved absolute `PLANNING_DIR` document paths as read-only inputs. Do not copy external planning documents into or commit them to the checkout. Preserve unrelated work. Conflicts or necessary scope changes return through the parent to specification-led Planning; wait for affected documents to align.
-2. Implement each acceptance criterion with at least one meaningful automated test asserting its required behavior; run tests and resolve failures. Execution without behavioral assertions does not count. For proven remediation defects preserve requirements-based red-before-green proof; do not fabricate red for missing tests of already-correct behavior.
-3. Apply `code-simplifier` to changed code without unrelated cleanup. Then run `make test`, `make lint`, `make static-analysis`, and `make format-check` across configured applicable tools. Fix failures and rerun affected gates. Dependency auditing is Reviewing's separate check.
-4. Create or maintain the target project's verification skill, feature map, and owned harness from approved requirements, not merely existing behavior. Resolve multiple candidates through the parent. Exercise the skill's real build/install/user-facing paths under approved permissions; record coverage limits honestly. Revalidate after remediation.
+2. Implement each acceptance criterion with at least one meaningful automated test asserting its required behavior; run the focused tests and resolve failures. Execution without behavioral assertions does not count. For proven remediation defects preserve requirements-based red-before-green proof; do not fabricate red for missing tests of already-correct behavior.
+3. Apply `code-simplifier` to changed code without unrelated cleanup, then rerun the focused unit and integration tests. List `make lint`, `make static-analysis`, `make format-check`, the build and the complete suite as pending for the verification owner. Dependency auditing is Reviewing's separate check.
+4. Create or maintain the target project's verification skill, feature map, and owned harness from approved requirements, not merely existing behavior. Resolve multiple candidates through the parent. Give the owner an independently runnable journey for the real build/install/user-facing paths; record coverage limits honestly.
+5. For remediation, fix the round's whole batch of findings in one assignment under the [review loop](../../process.md#review-loop). Report what each fix changed so the owner can refresh the invalidated evidence.
 
 ## Handoff / Stop
 

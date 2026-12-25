@@ -29,6 +29,9 @@ Before assessing evidence:
    Use the brief's canonical absolute paths and treat all planning documents as
    read-only, even when externally supplied; never copy external inputs into the
    checkout or commit them. Missing inputs/access go through the parent.
+   For a [small change](../../process.md#small-change-lane), the numbered
+   criteria of the accepted change brief in the assignment replace
+   `user-stories.md`; identify each by brief revision and criterion number.
    Read the associated specification for intent, exclusions, and context, plus
    applicable `AGENTS.md`, test configuration, and relevant implementation and
    test files. Inspect all included criteria, including pre-existing behavior,
@@ -82,15 +85,17 @@ never establish acceptance-criterion coverage.
 
 ## Execute and classify
 
-For [shared verification](../../runbooks/shared-verification.md) assignments
-under `shared-verification-v1`, inspect the validated complete run and the
-assertion source in place of local execution below, including after fixes.
-Check candidate identity, test identity, executed assertion location, outcome
-and intended behaviour together. Missing, stale or ambiguous evidence blocks
-the affected criterion. Return gaps to the parent. Never run additional tests
-or edit the record from this read-only assignment.
+When the assignment supplies a verification owner's validated complete run,
+as [shared verification](../../runbooks/shared-verification.md)
+(`shared-verification-v1`, the development-process default) does, inspect that
+run and the assertion source in place of local execution, including after
+fixes. Check candidate identity, test identity, executed assertion location,
+outcome and intended behaviour together. Missing, stale or ambiguous evidence
+blocks the affected criterion. Return gaps to the parent. Never run additional
+tests or edit the record from such a read-only assignment.
 
-Run the mapped tests against the identified candidate and inspect their actual
+In a standalone review with no such evidence, or under `independent-rerun-v1`,
+run the mapped tests against the identified candidate and inspect their actual
 results, not only exit codes. Record exact commands, environment qualifications,
 and assertion evidence. Assign each criterion one status:
 
@@ -132,18 +137,23 @@ Require the coder to:
    tests even if they pass immediately. Do not fabricate a red-before-green claim.
 4. Make only authorized, bounded fixes. Never weaken criteria or assertions, add
    skips to hide failures, or expand scope to obtain a pass.
-5. Run focused tests, then relevant common test, lint, static-analysis, and
-   format-check gates. Dependency auditing belongs to Reviewing Step 6, not here.
+5. Run focused tests. Where no verification owner is assigned, also run the
+   relevant common test, lint, static-analysis, and format-check gates.
+   Dependency auditing belongs to Reviewing Step 6, not here.
 
-The reviewer owns independent revalidation: inspect changed assertions and fixes,
-rerun affected rows and required gates, and refresh the source-snapshot identity.
-Coder summaries alone do not close gaps. Reuse unaffected evidence only when it
+Send all gaps to the coder as one batch. The reviewer who reported a gap closes
+it: inspect the changed assertions and fixes, check the affected rows and the
+invalidated gates on refreshed evidence, and refresh the source-snapshot
+identity. Coder summaries alone do not close gaps. Reuse unaffected evidence only when it
 still applies to the final snapshot; refresh any invalidated evidence.
 
 ## Report and stop
 
 Report scope, candidate, commands/results, each criterion's test/assertion mapping,
-status, gaps, blockers, and remediation outcome in conversation. A compact inline
+status, gaps, blockers, and remediation outcome in conversation. Under the
+development process's [review loop](../../process.md#review-loop), class a
+criterion whose required behaviour fails as blocking, and a missing or weak
+test for behaviour that is already correct as minor. A compact inline
 criterion/test/assertion/command-result/status table is sufficient. Persistent
 agent-authored Markdown reports, progress logs, coverage ledgers, and similar
 process records require explicit

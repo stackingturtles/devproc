@@ -25,20 +25,55 @@ The process is harness-neutral. Agent-harness specifics (installation, delegatio
 
 ## Verification profiles
 
-The default profile uses the ordered checks and convergence rules below.
-Projects may explicitly adopt [shared verification](runbooks/shared-verification.md)
-in the operator's project policy and parent brief. For `shared-verification-v1`,
-that runbook governs execution order, ownership, evidence reuse and convergence
-in Stages 4 and 5. These differences also apply to remediation and the stage
-skills. All other gates, planning rules and authority boundaries still apply.
+[Shared verification](runbooks/shared-verification.md), `shared-verification-v1`,
+is the default profile and needs no project configuration. That runbook governs
+execution order, ownership, evidence reuse and closure in Stages 4 and 5,
+including remediation and the stage skills.
 
 During edits the coder runs focused unit and integration tests. The parent
-assigns one owner to the candidate checks, including one complete test run with
-coverage. The full test gate, build, real journeys, measurement and dependency
-audit must pass before three independent read-only reviews begin. One thorough
-clean code review suffices. Require verified closure after fixes. The parent
-combines the six results and runs any separate project security check last.
-An unverified candidate cannot advance to delivery.
+assigns one owner to the candidate checks. The owner runs the complete suite
+once per candidate, with coverage: that single run is both the full test gate
+and the CRAP measurement. The static gates, build, real journeys and dependency
+audit must also pass before three independent read-only reviews begin in
+parallel. Reviewers decide from the owner's evidence. The
+[review loop](#review-loop) governs findings, closure and the round limit. The
+parent combines the six results and runs any separate project security check
+last. An unverified candidate cannot advance to delivery.
+
+Where project policy requires the reviewer to execute the gates personally,
+the operator may select `independent-rerun-v1` in that policy and the parent
+brief; the [independent rerun runbook](runbooks/independent-rerun.md) lists
+what it replaces. A ticket, repository change or reviewer cannot select a
+profile. All other gates, planning rules and authority boundaries apply to
+both profiles.
+
+## Small-change lane
+
+A bug fix or minor enhancement takes a shorter route through the same stages.
+This section fixes its gates; the [small-change runbook](runbooks/small-change.md)
+gives the steps.
+
+The parent proposes the lane and the user confirms it by accepting the change
+brief. The lane applies only while all of these hold:
+
+- The change corrects a defect or adjusts existing behaviour inside existing modules.
+- Setup readiness already holds for the project: a current target `AGENTS.md`, the standard Make targets and a project verification skill.
+- It needs no new tool or language, data migration, destructive change, or change to an authentication, authorization or other security boundary.
+- Its change brief needs at most five acceptance criteria, and one coder assignment can implement it.
+
+When the work outgrows any condition, the worker stops and the parent returns it to the full stages.
+
+| Stage | Small-change gate |
+| --- | --- |
+| Planning | A **change brief** replaces the three documents: What / Why / How in at most 150 words, significant exclusions, numbered acceptance criteria that a test can assert, and up to three ranked assumptions. The parent drafts it from the request and observable facts, and obtains explicit acceptance of a named revision under the [lightweight specification review](#lightweight-specification-review) rules. The accepted revision is the read-only planning input, carried verbatim in every brief; it needs no `PLANNING_DIR` files, `grill-with-docs` or `rate-userstories`. A change to it needs fresh acceptance. |
+| Setup Tooling | Reuse the recorded tooling and approvals within their limits. |
+| Coding | One coder. Every criterion has a meaningful automated test; a defect fix keeps red-before-green proof. Run focused tests, apply `code-simplifier`, and update the verification skill's feature map only where a mapped journey or entry point changes. |
+| Machine checks | One owner, once per frozen candidate: static gates and build; the complete suite once with coverage; strict unrounded CRAP `<30` for every eligible function the diff adds or modifies; the real journeys mapped to the changed behaviour; `make dependency-audit` only when a dependency manifest or lockfile changed. |
+| Review | One fresh read-only reviewer decides code and acceptance in a single pass over the owner's evidence, and skill relevance only when the skill or feature map changed. |
+| Findings | The [review loop](#review-loop) applies unchanged. |
+| Completion | Every required check is current and green for the same final candidate. Report an omitted check as `not-required` with its reason. |
+
+The lane grants no commit, push or deployment authority.
 
 ## Process flow
 
@@ -55,7 +90,7 @@ flowchart TB
     planning -->|First iteration or tooling changes| setup
     setup -->|Readiness confirmed| coding
     coding -->|Validated candidate| reviewing
-    reviewing -->|All six checks green and deployment authorized| deployment
+    reviewing -->|Required checks green and deployment authorized| deployment
 
     research -->|Continue exploring| research
     planning -->|Open research questions| research
@@ -70,7 +105,7 @@ flowchart TB
 
 Start with the parent-only [development-process router](skills/development-process/SKILL.md). Resolve the process root from that skill's directory (`../..`), separately from the target project root. For process-library maintenance, edit only the requested sources; do not execute application stages merely because these files describe them. See the checkout's [bootstrap](AGENTS.md) and [first-use walkthrough](README.md).
 
-Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. Runbooks are execution aids; the gates and transitions here remain authoritative.
+Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. For an accepted small change, load the [small-change lane](#small-change-lane) and its runbook in place of the Planning and Setup runbooks. Runbooks are execution aids; the gates and transitions here remain authoritative.
 
 The parent confirms ambiguous stage/feature scope with the user, routes bounded tasks, and pauses at user-approved stop points; it does not autonomously march through all six stages. Research and initial Planning need neither existing planning documents nor a target `AGENTS.md`; Setup bootstraps those project instructions. Extra agent-authored process documentation needs approval and agreed external storage. Normal outputs of authorized commands need no separate artifact agreement; conversation and authorized source work may continue.
 
@@ -92,7 +127,7 @@ Global role definitions use these supplied project/process paths; do not assume 
 
 Children use their harness's supervisor channel (see [harnesses.md](harnesses.md)) for parent decisions, structured interviews, and material remediation/handoff coordination; wait for decision/interview replies and never invent user approval. The parent conducts or relays interviews as the harness section specifies. A supervisor channel may be native messaging or a documented stop-and-return exchange: the child returns questions, the parent obtains answers, and the same child resumes the bounded task. Message delivery and elapsed time are not answers or approval. If neither mechanism is available, disclose the blocker. Routine completion returns to the brief's recipient in conversation, not an unsolicited report. Skill instructions cannot widen edit boundaries or grant leaf delegation; inspect facts directly or ask the parent to route additional work.
 
-Assign one writer per checkout and one serial live-verification owner at a time; source readers remain read-only and do not drive shared application state. Use fresh child context at responsibility changes, especially independent review. Resume the same worker only for a bounded, coherent ongoing task; fork is exceptional when history is genuinely needed, not a token-saving default. Use distinct candidate-scoped coder and reviewer sessions: coder owns source/PoC/test/fix mutations, reviewer independently inspects and executes approved checks. For a multi-step subagent workflow, the parent uses the delegation mechanism documented for its harness in [harnesses.md](harnesses.md) and preflights exact agents, skills, tools, and loaded providers. Failed delegation blocks the lane; do not silently switch to generic CLI or alternate delegation. The parent inspects actual outputs and completion gates, not merely runtime success. Handoffs stay conversational or use preapproved external evidence; no new mandatory handoff files or status reports. Refresh candidate identity and affected evidence after changes. No stage grants installation (especially system/global configuration), commits, pushes, or deployment authority implicitly; obtain explicit authorization for those actions.
+Assign one writer per checkout and one serial live-verification owner at a time; source readers remain read-only and do not drive shared application state. Use fresh child context at responsibility changes, especially independent review. Resume the same worker only for a bounded, coherent ongoing task, such as a coder fixing one review round's batch or a reviewer closing its own findings; fork is exceptional when history is genuinely needed, not a token-saving default. Use distinct candidate-scoped coder and reviewer sessions: coder owns source/PoC/test/fix mutations, reviewer independently inspects the candidate and its verified evidence. For a multi-step subagent workflow, the parent uses the delegation mechanism documented for its harness in [harnesses.md](harnesses.md) and preflights exact agents, skills, tools, and loaded providers. Failed delegation blocks the lane; do not silently switch to generic CLI or alternate delegation. The parent inspects actual outputs and completion gates, not merely runtime success. Handoffs stay conversational or use preapproved external evidence; no new mandatory handoff files or status reports. Refresh candidate identity and affected evidence after changes. No stage grants installation (especially system/global configuration), commits, pushes, or deployment authority implicitly; obtain explicit authorization for those actions.
 
 ## 1. Research
 
@@ -122,7 +157,7 @@ The user may remain in Research until they are ready to define a specific piece 
 
 ### Purpose and scope
 
-Planning is performed by the user with PLANNER as the document writer; the parent relays interviews and user decisions. It turns an idea or problem into a **specification of work** and the supporting documents needed to implement it. PLANNER owns the assigned `PLANNING_DIR/specification.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/build-plan.md` only, not product, test, or configuration writes. Additional ADR/glossary source requires explicit approved scope; no skill implicitly grants it.
+Planning is performed by the user with PLANNER as the document writer; the parent relays interviews and user decisions. It turns an idea or problem into a **specification of work** and the supporting documents needed to implement it. PLANNER owns the assigned `PLANNING_DIR/specification.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/build-plan.md` only, not product, test, or configuration writes. Additional ADR/glossary source requires explicit approved scope; no skill implicitly grants it. An accepted [small change](#small-change-lane) uses a change brief in place of the three documents.
 
 Each planning iteration should cover a small, verifiable increment rather than the entire software product. A six-week project should not be handed to a coding agent as one undivided specification. Even at this initial stage, the work should be broken into smaller modules that can be implemented and verified independently where practical.
 
@@ -284,7 +319,7 @@ Declare command targets `.PHONY` and preserve underlying tool failures so failed
 
 Preserve existing project/tool output conventions, including `dist/`, `build/`, `coverage/`, caches, and temporary directories. Do not retrofit tools or Make targets to redirect these outputs merely to comply with this process. If the project supports an `ARTIFACT_DIR` override and an authorized task needs external outputs, document and use that mapping; inability to redirect ordinary outputs is not a readiness blocker.
 
-Implement the three `quality-crap` targets with the collection, adapter-testing, and report-regeneration contracts in `runbooks/CRAP-runbook.md`, including authorized artifact storage and input validation. Reviewing requires every eligible production function in the configured measurement scope to have an unrounded CRAP score strictly below 30; configure this explicit project policy rather than relying on the runbook's default hotspot or ratchet policy.
+Implement the three `quality-crap` targets with the collection, adapter-testing, and report-regeneration contracts in `runbooks/CRAP-runbook.md`, including authorized artifact storage and input validation. Reviewing requires every eligible production function in the configured measurement scope to have an unrounded CRAP score strictly below 30; configure this explicit project policy rather than relying on the runbook's default hotspot or ratchet policy. `make quality-crap` is the candidate's single complete-suite run: make it fail on any test failure and report test identities, assertions and timings, so the same results serve as the full test gate and `make quality-crap-report` rescores them without a second run.
 
 Setup configures the targets; Reviewing (Stage 5) executes CRAP measurement and dependency auditing. Do not include dependency auditing implicitly in Coding validation or an aggregate target used by Coding.
 
@@ -317,7 +352,7 @@ Specifications, user stories, and build plans are source deliverables, not gener
 
 ### Project instructions (AGENTS.md)
 
-Create or update `AGENTS.md` at the project root to document this process and the project's actual languages and tooling. Document the Makefile targets and their underlying tools, including setup commands as applicable. Record the CRAP language/component profiles, pinned tools, production measurement scope, coverage basis, exclusions, and strict unrounded `<30` policy. Identify the project's verification skill path, normally `skills/verify-<project>/SKILL.md`, its maintained feature map, and the planned Coding-stage creation or maintenance task. Document the external artifact root, Make output variables, approved artifact classes, ledger location, and retention policy. Record stage responsibilities: Setup configures tooling; Coding implements, maintains the verification skill, and remediates with test, lint, static-analysis, and format-check validation; Reviewing independently assesses that skill and verifies the exact candidate through all six checks in Stage 5, with reviewers verifying and coding agents making fixes. Record the feature-document structure above, specification-led changes and alignment of the three planning documents, and the requirement to keep the required harness capabilities available and role agents enabled. Add any harness-specific instruction entry point or project settings that [harnesses.md](harnesses.md) lists for the harness in use.
+Create or update `AGENTS.md` at the project root to document this process and the project's actual languages and tooling. Document the Makefile targets and their underlying tools, including setup commands as applicable. Record the CRAP language/component profiles, pinned tools, production measurement scope, coverage basis, exclusions, and strict unrounded `<30` policy. Identify the project's verification skill path, normally `skills/verify-<project>/SKILL.md`, its maintained feature map, and the planned Coding-stage creation or maintenance task. Document the external artifact root, Make output variables, approved artifact classes, ledger location, and retention policy. Record stage responsibilities: Setup configures tooling; Coding implements, maintains the verification skill, and remediates with focused tests; one verification owner runs the test, lint, static-analysis, format-check, CRAP, journey and audit checks once per candidate; Reviewing independently assesses that skill and decides on the exact candidate through all six checks in Stage 5, with reviewers deciding and coding agents making fixes. Record the separate focused and candidate commands, and `independent-rerun-v1` only where the operator selects it. Record the feature-document structure above, specification-led changes and alignment of the three planning documents, and the requirement to keep the required harness capabilities available and role agents enabled. Add any harness-specific instruction entry point or project settings that [harnesses.md](harnesses.md) lists for the harness in use.
 
 Record `PLANNING_DIR` or its per-increment selection rule, the fixed three filenames, canonical path validation, and read-only access outside authorized PLANNER work. Record normal tool output locations and any approved absolute `ARTIFACT_DIR` or allocation rule for external records/evidence; an alternate external root must be covered by that agreement. Distinguish external canonical planning inputs from generated artifacts and their cleanup. Carry relevant resolved paths in each brief rather than leaving placeholders for workers to guess.
 
@@ -344,12 +379,9 @@ This section defines the required setup, not an installation procedure or a clai
 
 ## 4. Coding
 
-For `shared-verification-v1` follow the [profile handoff](runbooks/shared-verification.md#while-coding)
-instead of repeating the default full validation and skill execution below.
-
 ### Purpose and inputs
 
-Coding turns the reviewed planning documents into working, tested code. Before making changes, the coding agent reads the project's `AGENTS.md` and the current iteration's `PLANNING_DIR/build-plan.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/specification.md` at the resolved paths in the parent brief. These are read-only inputs to Coding, including when supplied outside the checkout.
+Coding turns the reviewed planning documents into working, tested code. Before making changes, the coding agent reads the project's `AGENTS.md` and the current iteration's `PLANNING_DIR/build-plan.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/specification.md` at the resolved paths in the parent brief. These are read-only inputs to Coding, including when supplied outside the checkout. For a [small change](#small-change-lane), the accepted change brief in the parent brief replaces the three documents.
 
 Use `AGENTS.md` for project conventions and tooling commands. The specification remains the source of truth for intent and scope; the stories define verifiable acceptance criteria, and the build plan defines implementation order and dependencies.
 
@@ -359,13 +391,15 @@ Follow the build plan in order, satisfying dependencies before starting dependen
 
 Each acceptance criterion must have at least one meaningful automated test asserting its required behavior. Choose unit, integration, or end-to-end tests as appropriate; merely executing code without asserting the criterion is not sufficient. Add or update tests alongside implementation, run them, and fix failures before treating the story as complete. Explain acceptance-criterion coverage in conversation; do not create a separate coverage report without explicit user permission.
 
-### Simplification and final validation
+### Simplification and candidate handoff
 
 Run the **`code-simplifier` skill** on new or modified code to improve clarity, reduce duplication, and follow DRY (Don't Repeat Yourself). Preserve required behavior and avoid premature abstractions or unrelated cleanup.
 
-After simplification, run `make test`, `make lint`, `make static-analysis`, and `make format-check` as the common interface documented in `AGENTS.md`. These targets must run the relevant project test suite and **all configured, applicable static analyzers and linters**, and check formatting without changing files. Resolve reported issues and rerun the checks until clean. If fixes change code, repeat the affected validation so the final results apply to the code being handed off.
+During edits and after simplification, run the focused unit and integration tests for the changed behaviour, following the [coding handoff](runbooks/shared-verification.md#while-coding). A focused run must select real tests and propagate failures. Hand the parent the exact changes, the focused results and the gates still pending.
 
-Dependency vulnerability auditing is a separate Reviewing check, not part of Coding's final validation.
+The verification owner then runs `make lint`, `make static-analysis`, `make format-check`, the build and the single complete suite on the frozen candidate, using the common interface documented in `AGENTS.md`. These targets must cover the relevant project test suite and **all configured, applicable static analyzers and linters**, and check formatting without changing files. A failure returns to the coder, and the owner refreshes the evidence the fix invalidates so the final results apply to the code being reviewed. Under `independent-rerun-v1` the coder runs `make test` and these three gates before handoff.
+
+Dependency vulnerability auditing is a separate Reviewing check, not part of Coding.
 
 Missing tools, unavailable dependencies, or blocked tests must be disclosed to the user. A check that could not run is not a passing check, and unresolved blockers must not be presented as successful completion.
 
@@ -376,9 +410,9 @@ Before completing Coding, the coding agent checks for `skills/verify-<project>/S
 - **No project verification skill:** run [create-verification-skill](skills/create-verification-skill/SKILL.md) to create it and seed its maintained feature map.
 - **An existing project verification skill:** run [maintain-verification-skill](skills/maintain-verification-skill/SKILL.md) to check its source descriptions, harness, and feature map against the current requirements and implementation. Do not skip maintenance merely because the skill file exists.
 
-Ground expected outcomes in the specification and acceptance criteria established during Planning. Use the actual project build, installation, and user-facing runtime paths; do not generate a checklist that simply mirrors current implementation behavior. Exercise the generated skill before handoff, and record unverified environments or prerequisites honestly. Use normal project/tool locations for machine evidence, or approved external storage when selected; extra agent-authored process records follow the external-record policy. Skill creation/maintenance does not authorize production access, installation, purchases, commits, pushes, or PR creation.
+Ground expected outcomes in the specification and acceptance criteria established during Planning. Use the actual project build, installation, and user-facing runtime paths; do not generate a checklist that simply mirrors current implementation behavior. Give the verification owner an independently runnable journey for the frozen candidate, report its execution as pending, and record unverified environments or prerequisites honestly. Use normal project/tool locations for machine evidence, or approved external storage when selected; extra agent-authored process records follow the external-record policy. Skill creation/maintenance does not authorize production access, installation, purchases, commits, pushes, or PR creation.
 
-Keep changes to the skill, feature map, and owned harness bounded. If maintenance exposes a product defect, return it to the normal tested Coding remediation process; do not rewrite expected behavior to hide the defect. Revalidate affected tests and project gates after any remediation. Reviewing independently judges the skill's relevance and executes it on the review candidate.
+Keep changes to the skill, feature map, and owned harness bounded. If maintenance exposes a product defect, return it to the normal tested Coding remediation process; do not rewrite expected behavior to hide the defect. The owner refreshes affected tests and project gates after any remediation. Reviewing independently judges the skill's relevance; the verification owner executes it on the review candidate.
 
 ### Completion and handoff
 
@@ -387,7 +421,7 @@ Before handing the work to Reviewing, confirm in conversation that:
 - The planned code is implemented within scope.
 - Every acceptance criterion has a meaningful automated test, and those tests pass.
 - The simplifier has been applied.
-- Post-simplification tests, static analysis, linting, and formatting checks all pass.
+- Post-simplification focused tests pass, and every gate left to the verification owner is listed as pending.
 - The project verification skill has been created or maintained, its feature map reflects required user-facing behavior, and its proven coverage and any blockers are stated.
 - Required build and verification evidence is in the approved external run folders, not the repository.
 
@@ -395,67 +429,82 @@ Keep progress and results in conversation under the existing no-extra-reports ru
 
 ## 5. Reviewing
 
-For `shared-verification-v1` use the [profile execution order](runbooks/shared-verification.md#before-review).
-The step numbers below identify required outcomes. The default execution order
-and two-round rule apply to projects using the default profile.
-
 ### Purpose and responsibilities
 
-Review the exact current candidate against the specification, user-story acceptance criteria, and project gates. The reviewing agent verifies evidence and reports findings; the coding agent writes tests and mutates implementation to address validated findings. Record the candidate revision and included working-tree changes so results cannot be attributed to different code. Execute the six steps in order; later fixes must not invalidate earlier evidence unnoticed.
+Review the exact current candidate against the specification, user-story acceptance criteria, and project gates. Record the candidate revision and included working-tree changes so results cannot be attributed to different code.
+
+The six steps below are required outcomes for one final candidate, not an execution order. [Shared verification](runbooks/shared-verification.md#before-review) assigns them. The verification owner runs the machine checks once on the frozen candidate: the static gates and build, the single complete suite with coverage (the full test gate and Step 3), the real journeys (Step 5) and the dependency audit (Step 6). Three independent read-only reviewers then decide Steps 1, 2 and 4 in parallel from that evidence. The coding agent writes tests and mutates implementation to address validated findings. The [review loop](#review-loop) governs how findings return and close.
 
 Keep results in conversation by default. Coverage, CRAP outputs, verification evidence, caches, and temporary files may use normal project/tool locations. The persistent review ledger and extra agent-authored Markdown process records require approved external storage under `ARTIFACT_DIR`; do not write them to `docs/reviews/` or another repository path. Obtain approval for additional process documents or external retention. If required record/evidence permission is missing, disclose the affected blocked step rather than claiming completion; ordinary tool outputs do not need a separate artifact agreement.
 
-The reviewing agent does not edit product code, tests, or the verification skill. It asks the coding agent to author PoC tests and remediate findings, then independently inspects and executes the evidence using normal project/tool scratch/output paths or approved external storage. Read-only review means no source mutation, not a prohibition on authorized test execution and its normal generated outputs.
+The reviewing agent does not edit product code, tests, or the verification skill. Through the parent it asks the coding agent to author PoC tests and remediate findings, then independently inspects the resulting evidence. Under `independent-rerun-v1` the reviewer also executes the checks itself; there, read-only review means no source mutation, not a prohibition on authorized test execution and its normal generated outputs.
 
 ### Step 1 — Bounded code review and proven fixes
 
-Run **`pr-code-review`** against an exact, bounded diff with fixed requirements and required gates. Only reproduced, accurate findings are actionable; unproven hypotheses remain non-blocking. The reviewer establishes causality from changed code and checks validity before the coder fixes surviving findings.
+Apply **`pr-code-review`** to an exact, bounded diff with fixed requirements and the owner's gate evidence. Only reproduced, accurate findings are actionable; unproven hypotheses remain non-blocking. The reviewer establishes causality from changed code and checks validity before the coder fixes surviving findings.
 
 For each validated issue, use this proof sequence:
 
 1. Run a focused PoC demonstrating the defect. A bug-asserting PoC may pass by asserting the observed incorrect behavior; preserve that evidence.
 2. Invert that PoC into a requirements-based regression test asserting correct behavior, and demonstrate that it **fails on the original candidate because of the defect**. If the PoC already asserts requirements and is red, retain the same assertions. Setup failures are not defect proof.
-3. The coder makes the smallest fix. Show that the same requirements-based assertions now pass, retain the permanent regression test, and run every relevant required gate, including `make test`, `make lint`, `make static-analysis`, and `make format-check`. Never flip expected correct behavior merely to hide a failure.
+3. The coder makes the smallest fix. Show that the same requirements-based assertions now pass and retain the permanent regression test. The owner's refreshed run supplies every required gate for the resulting candidate. Never flip expected correct behavior merely to hide a failure.
 
-Follow the skill's ledger and convergence rules: zero OPEN findings and two consecutive CLEAN rounds against green required gates for the unchanged scope. After remediation, review only the changed fix surface; preserve adjudicated findings. Stop reviewing unchanged converged scope rather than endlessly rescanning.
+One thorough CLEAN review of the whole range with zero OPEN findings converges. After remediation the [review loop](#review-loop) closes findings on the changed fix surface; preserve adjudicated findings and leave unchanged converged scope alone.
 
 ### Step 2 — Acceptance-criterion test evidence
 
-Run **[ac-review](skills/ac-review/SKILL.md)** with the resolved absolute `PLANNING_DIR/user-stories.md` as its input argument and the exact current candidate. Planning documents remain read-only. Verify that **each acceptance criterion of every in-scope user story has at least one meaningful automated test**, including criteria for pre-existing behavior. Identify each criterion verbatim and map its tests and behavioral assertions in conversation or an approved external review record. Run those tests and inspect results; filenames, test counts, or execution coverage alone are not evidence of the required behavior.
+Apply **[ac-review](skills/ac-review/SKILL.md)** to the exact current candidate with the resolved absolute `PLANNING_DIR/user-stories.md` as its input argument, or the accepted change brief for a small change. Planning inputs remain read-only. Verify that **each acceptance criterion of every in-scope user story has at least one meaningful automated test**, including criteria for pre-existing behavior. Identify each criterion verbatim and map its tests and behavioral assertions in conversation or an approved external review record. Match each to passing test identities in the owner's complete run and inspect the assertion source; filenames, test counts, or execution coverage alone are not evidence of the required behavior.
 
 Report each criterion as COVERED-AND-PASSING, MISSING-TEST, INADEQUATELY-ASSERTED, FAILING, or BLOCKED-OR-AMBIGUOUS, with evidence and blockers. Only meaningful assertions and fresh passing execution against the candidate establish coverage; skipped or unexecuted tests do not pass. Resolve ambiguous requirements with the user rather than inventing them.
 
-Hand gaps to the coder for bounded remediation authorized by this stage: write missing or inadequate tests, including negative and error paths required by the criteria, and fix demonstrated implementation gaps. Assertions must check required outcomes, side effects, or prohibited behavior. Require red-before-green evidence for actual implementation defects; missing tests for already-correct behavior may pass immediately. The reviewer independently reruns affected tests and relevant Coding gates on the resulting candidate. Keep findings in conversation by default. Required evidence follows the artifact policy approved during Setup; additional reports or coverage ledgers require permission and must remain in the approved external run folders.
+Hand gaps to the coder for bounded remediation authorized by this stage: write missing or inadequate tests, including negative and error paths required by the criteria, and fix demonstrated implementation gaps. Assertions must check required outcomes, side effects, or prohibited behavior. Require red-before-green evidence for actual implementation defects; missing tests for already-correct behavior may pass immediately. Closure follows the [review loop](#review-loop). Keep findings in conversation by default. Required evidence follows the artifact policy approved during Setup; additional reports or coverage ledgers require permission and must remain in the approved external run folders.
 
 ### Step 3 — CRAP measurement and remediation
 
-Run `make quality-crap` according to `runbooks/CRAP-runbook.md`, using authorized artifacts, validated collectors, pinned language/component profiles, and fresh coverage of the final candidate. Validate the complete function inventory, per-function mappings, provenance, and test results; inspect the report, not merely the command's exit status.
+The verification owner runs `make quality-crap` once per candidate according to `runbooks/CRAP-runbook.md`, using authorized artifacts, validated collectors, pinned language/component profiles, and fresh coverage of the final candidate. That run's test results are also the full test gate, so the suite runs once per candidate. Validate the complete function inventory, per-function mappings, provenance, and test results; inspect the report, not merely the command's exit status.
 
-**Every eligible production function within the configured project measurement scope must have an unrounded CRAP score `<30`. Exactly 30 blocks completion.** This explicitly overrides the runbook's default `>30` hotspot threshold: a report-only success or a no-regressions ratchet allowing existing debt is insufficient. Missing, stale, invalid, unsupported, or incomplete required coverage cannot pass.
+**Every eligible production function within the configured project measurement scope must have an unrounded CRAP score `<30`. Exactly 30 blocks completion.** This explicitly overrides the runbook's default `>30` hotspot threshold: a report-only success or a no-regressions ratchet allowing existing debt is insufficient. Missing, stale, invalid, unsupported, or incomplete required coverage cannot pass. The [small-change lane](#small-change-lane) applies this gate to the eligible functions its diff adds or modifies.
 
-The coder adds meaningful behavioral protection before substantial refactoring, then makes bounded improvements and recollects fresh measurements. Do not game scores through assertion-free tests, arbitrary splitting, weakened checks, exclusions, or baseline changes. Preserve intended behavior and run relevant gates. If existing debt needs work outside approved scope, escalate to the user for a scope decision; do not silently expand the work or declare the strict gate passed.
+The coder adds meaningful behavioral protection before substantial refactoring, then makes bounded improvements; the owner recollects fresh measurements. Do not game scores through assertion-free tests, arbitrary splitting, weakened checks, exclusions, or baseline changes. Preserve intended behavior and run relevant gates. If existing debt needs work outside approved scope, escalate to the user for a scope decision; do not silently expand the work or declare the strict gate passed.
 
 ### Step 4 — Assess verification-skill relevance
 
 Independently inspect the project verification skill and its feature map produced or maintained during Coding. Compare them with the specification, acceptance criteria, current user-facing entry points, and intended build/install/runtime environments. Check meaningful observable outcomes, negative cases where required, harness isolation, prerequisites, evidence capture, and cleanup. A file's existence or the coder's successful demonstration alone does not establish adequate verification.
 
-If the skill is absent, stale, incomplete, or reflects a product defect as expected behavior, return it to the coding agent for `create-verification-skill` or `maintain-verification-skill` as appropriate. The reviewer does not silently author or weaken the skill it is assessing. Reassess the resulting changes before Step 5. Missing tools or an unsupported required environment remain blockers.
+If the skill is absent, stale, incomplete, or reflects a product defect as expected behavior, return it to the coding agent for `create-verification-skill` or `maintain-verification-skill` as appropriate. The reviewer does not silently author or weaken the skill it is assessing. The relevance reviewer reassesses the resulting changes, and the owner reruns the affected journeys. Missing tools or an unsupported required environment remain blockers.
 
 ### Step 5 — Execute project verification
 
-Run the project's verification skill and its real applicable checks on the current candidate. Report actual commands and outcomes. Missing environmental prerequisites, unavailable tools, or checks that cannot execute leave verification incomplete, not successful. The reviewer validates findings; the coder addresses proven issues and reruns affected checks and relevant gates. Reconfirm applicable build, install, and runtime behavior after changes.
+The verification owner runs the project's verification skill and its real applicable checks on the current candidate, holding the single serial live-driver slot. Report actual commands and outcomes. Missing environmental prerequisites, unavailable tools, or checks that cannot execute leave verification incomplete, not successful. The coder addresses proven issues; the owner reruns affected checks and relevant gates. Reconfirm applicable build, install, and runtime behavior after changes.
 
 ### Step 6 — Dependency audit
 
-The reviewing agent runs `make dependency-audit` on the final candidate across the full configured dependency scope and all relevant components. The coder fixes discovered vulnerabilities or asks the user to approve a documented exception. Do not suppress findings or weaken the gate without user approval. Tooling or network failures leave the audit incomplete, not clean.
+The verification owner runs `make dependency-audit` on the final candidate across the full configured dependency scope and all relevant components. The coder fixes discovered vulnerabilities or asks the user to approve a documented exception. Do not suppress findings or weaken the gate without user approval. Tooling or network failures leave the audit incomplete, not clean.
 
-Dependency fixes return to Coding for `make test`, `make lint`, `make static-analysis`, and `make format-check` revalidation. Repeat the audit on the resulting candidate. Communicate results and approved exceptions in conversation; persist reports only with explicit permission.
+Dependency fixes return to Coding. The owner then refreshes the build, tests and audit for the resulting candidate. Communicate results and approved exceptions in conversation; persist reports only with explicit permission.
+
+### Review loop
+
+Findings and failed machine checks return to Coding in rounds. A **round** is one batched fix assignment plus its closure.
+
+**Classify.** Every finding is one of:
+
+- **Blocking** — a proven P1 or P2 defect, an acceptance criterion whose required behaviour fails, or a failed machine check.
+- **Minor** — a P3 defect, a missing or weak test for behaviour that is already correct, or wording in the verification skill, feature map, comments or documentation.
+
+**Batch.** The parent collects the candidate's findings from every reviewer and check and sends them to the same coder as one assignment. The coder fixes the whole batch with focused tests, keeping the Step 1 proof sequence for defects.
+
+**Refresh.** The verification owner refreshes, once for the batch, only the evidence its changes invalidate under the [invalidation rules](runbooks/shared-verification.md#reuse-retry-and-visibility).
+
+**Close.** The parent resumes each reviewer to close its own findings from the fix diff and the refreshed evidence, scanning only the lines the fixes changed. A blocking finding closes when its regression test and the invalidated gates are green for the new candidate. A minor finding closes on the fix diff and its focused test result. The user may accept or defer a minor finding instead of having it fixed. Closure with nothing open completes the affected step; it needs no confirming round. Repeat the whole-range code review only when a fix changes production behaviour outside the functions its findings named, or when its impact is uncertain.
+
+**Limit.** One increment's review gets at most two fix rounds. If anything is still open or newly found after the second closure, the parent stops and presents each remaining finding with its class and evidence. The user decides for each: accept it with a recorded rationale, defer it to a named follow-up, or authorize one further round. The limit pauses the loop for that decision. A failed check stays reported as failed, and only the user's explicit exception completes the stage with it.
 
 ### Completion
 
 Distinguish an explicitly bounded review assignment from full Stage 5. Return a result for each assigned step as `passed`, `failed`, or `blocked`, with candidate identity and actual evidence. For a bounded assignment label other steps `not-run`/`out-of-scope`; never describe that result as whole-stage signoff. Route source/PoC/fix work through the parent to CODER, not reviewer mutations.
 
-All six steps must be current and green for the same final candidate, including independent approval of the verification skill's relevance in Step 4. After any later change, rerun affected earlier gates, refresh changed-source coverage, and perform bounded rereview of the changed surface using the convergence rule—not a fresh unlimited scan. Disclose blockers and user-approved dependency exceptions. Stale evidence or incomplete checks cannot establish completion.
+All six steps must be current and green for the same final candidate, including independent approval of the verification skill's relevance in Step 4. A small change requires the checks its [lane](#small-change-lane) lists. After any later change, refresh the invalidated evidence and close through the [review loop](#review-loop), not a fresh unlimited scan. Disclose blockers, user-approved exceptions and deferred findings. Stale evidence or incomplete checks cannot establish completion.
 
 ## 6. Deployment
 

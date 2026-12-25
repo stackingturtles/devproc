@@ -133,14 +133,26 @@ Check the exact discoverable/enabled agents, required skills, tools, and loaded 
 
 Research/conversation does not require deployment tooling or automatic installers. Setup later preflights the full canonical project environment; installations/global configuration always need explicit authorization.
 
-## Sharing verification results
+## Verification and review
 
-To adopt [shared verification](runbooks/shared-verification.md), select
-`shared-verification-v1` in the operator's project policy and the parent brief.
-Run focused tests while editing, collect the complete suite once with coverage
-and give three independent reviewers the same checked results.
-The default six-step workflow remains available without configuration changes.
-See [verification profiles](process.md#verification-profiles) for scope.
+[Shared verification](runbooks/shared-verification.md) is the default. The
+coder runs focused tests while editing, one owner runs the complete suite once
+per candidate with coverage, and three independent reviewers read the same
+checked results in parallel. Findings return to the coder as one batch, the
+reviewer who raised a finding closes it, and after two fix rounds the
+remaining findings come to you. See the [review loop](process.md#review-loop).
+
+Select `independent-rerun-v1` in the operator's project policy and the parent
+brief only where reviewers must execute the gates themselves. See
+[verification profiles](process.md#verification-profiles) for scope.
+
+## Small changes
+
+A bug fix or minor enhancement can take the [small-change lane](process.md#small-change-lane):
+one accepted change brief with inline acceptance criteria in place of the
+three planning documents, the existing tooling, one coder and one reviewer.
+
+> Fix the duplicate welcome email as a small change. Show me the change brief before any coding.
 
 ## Project locations
 
@@ -198,10 +210,10 @@ Changes to the agreed scope also go through this review.
 > Use CODER to prepare the approved target project, create/update its AGENTS.md and tooling, and agree external artifact permissions. Ask before installations or global changes. Report readiness/blockers; stop before Coding.
 
 **4. Coding**
-> Implement only the approved account-registration plan with CODER. Prove acceptance criteria with tests, simplify, pass Coding gates, and create/maintain and exercise the project verification skill. Stop for independent review.
+> Implement only the approved account-registration plan with CODER. Prove acceptance criteria with focused tests, simplify, and create/maintain the project verification skill. Stop for verification and independent review.
 
 **5. Reviewing**
-> Use a fresh REVIEWER for all six ordered checks on the exact candidate. Route source fixes to CODER and refresh invalidated evidence. Report results; do not deploy.
+> Have one owner run the candidate checks once, then use three fresh REVIEWERs in parallel for code, acceptance and skill relevance on the exact candidate. Send findings to CODER as one batch and refresh only invalidated evidence. Report results; do not deploy.
 
 **6. Deployment**
 > After green review, request my explicit authorization for `<target>`, `<exact reviewed artifact/digest>`, applicable migrations, smoke checks, and recovery. Do not deploy until granted.

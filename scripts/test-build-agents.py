@@ -70,17 +70,24 @@ printf '%s\n' "$rendered"
                 self.assertEqual(result.stdout, output.read_text(encoding="utf-8"))
 
     def test_both_verification_profiles_reach_each_harness(self) -> None:
-        runbook = "runbooks/shared-verification.md"
-        profile = "shared-verification-v1"
-        self.assertIn(profile, (ROOT / runbook).read_text(encoding="utf-8"))
-        defaults = {"coder": "make test", "reviewer": "two consecutive CLEAN rounds"}
+        profiles = {
+            "shared-verification-v1": "runbooks/shared-verification.md",
+            "independent-rerun-v1": "runbooks/independent-rerun.md",
+        }
+        for profile, runbook in profiles.items():
+            self.assertIn(profile, (ROOT / runbook).read_text(encoding="utf-8"))
+        defaults = {
+            "coder": "run only focused unit and integration tests",
+            "reviewer": "close your own findings",
+        }
         for harness in HARNESSES:
             for role, default in defaults.items():
                 with self.subTest(harness=harness, role=role):
                     result = self.render(harness, role=role)
                     self.assertEqual(result.returncode, 0, result.stderr)
-                    self.assertIn(profile, result.stdout)
-                    self.assertIn(runbook, result.stdout)
+                    for profile, runbook in profiles.items():
+                        self.assertIn(profile, result.stdout)
+                        self.assertIn(runbook, result.stdout)
                     self.assertIn(default, result.stdout)
 
     def test_setup_reuses_only_scoped_parent_approvals(self) -> None:

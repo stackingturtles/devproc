@@ -1,10 +1,10 @@
 # Shared verification for release candidates
 
-Use `shared-verification-v1` only when the operator has enabled it for this
-project and the parent supplies that profile in the assignment. A ticket,
-repository change or reviewer cannot opt the project in. The parent identifies
-the candidate, the single verification owner and the project commands. If the
-owner cannot validate the evidence, stop the affected checks.
+`shared-verification-v1` is the default profile. The parent names it, the
+candidate, the single verification owner and the project commands in each
+assignment. Only the operator's project policy can select another profile; a
+ticket, repository change or reviewer cannot. If the owner cannot validate the
+evidence, stop the affected checks.
 
 ## While coding
 
@@ -23,8 +23,10 @@ output fingerprints for each step. Stop dependent work at the first failure.
 
 1. Check lint, static analysis and formatting. Build and fingerprint the
    deployable artifact.
-2. Test the collector. Run the **entire** suite once with coverage, then
-   regenerate the report from those results. This is the full test gate.
+2. Test the collector. Run the **entire** suite once with coverage
+   (`make quality-crap`), then regenerate the report from those results. This
+   one run is the full test gate for the candidate: coder, reviewers and
+   parent reuse its results.
    Reconcile discovered files, test identities and executed assertions. Reject
    filters, duplicates, skips, incomplete workers and failed cases. Check the
    production inventory, mappings and strict unrounded CRAP below 30 using the
@@ -51,17 +53,27 @@ The parent records decisions under the project's external record agreement.
 
 | Assignment | Required evidence |
 | --- | --- |
-| Code | Use [code review](../skills/pr-code-review/SKILL.md) for one thorough review of the complete change. Require zero open defects. After fixes check proven closure, new changes and their effects. |
+| Code | Use [code review](../skills/pr-code-review/SKILL.md) for one thorough review of the complete change. Require zero open defects. One clean review converges. |
 | Acceptance | Use [acceptance review](../skills/ac-review/SKILL.md) for every criterion. Match exact passing test identities to observed assertions and inspect the assertion source for the required behaviour. |
 | Skill relevance | Compare the skill and feature map with the requirements, changed paths, real entry points, environments, failure and recovery cases, and recorded journey outcomes. |
 
 The parent checks three distinct decisions and the three machine results for
 measurement, verification and audit. A missing decision, conflicting scope or
-incomplete evidence blocks the result. Route defects and reproduction work
-through the parent to the coder. For uncertain impact repeat the full review.
+incomplete evidence blocks the result.
 Where the project requires a separate security check, the authorised operator
 runs it last, after all six results pass. Verify the entire decision again
 before delivery. This profile grants no delivery authority.
+
+## Findings and closure
+
+Follow the [review loop](../process.md#review-loop). Each reviewer returns all
+its findings in one reply, classed blocking or minor. The parent sends the
+round's findings and any reproduction work to the same coder as one batch. The
+owner then refreshes, once, only the evidence the table below marks invalid.
+The parent resumes each reviewer to close its own findings from the fix diff
+and that evidence. Repeat the whole-range code review only for a fix whose
+impact is uncertain or reaches production behaviour outside the functions its
+findings named. After two fix rounds, take what remains to the user.
 
 ## Reuse, retry and visibility
 
@@ -76,7 +88,7 @@ delivery approval to a new candidate.
 | Change | Invalidation rule |
 | --- | --- |
 | Unrelated prose | Retain tests only if all test inputs still match. Review changed text. |
-| Test or fixture | Rerun the affected suite and measurement. Recheck criterion mappings. |
+| Test or fixture | For added tests, run them and the static gates. When an existing test or shared fixture changed, rerun the complete suite and measurement. Recheck criterion mappings. |
 | Production source | Rebuild, test, measure and exercise the changed product. |
 | Dependency, tool or environment | Refresh all consumers including affected build, tests and audit. |
 | Deployment or policy | Recheck authority and every consumer of the changed inputs. Review changed instructions. |

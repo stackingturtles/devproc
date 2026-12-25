@@ -2,7 +2,7 @@
 
 ## Use / Owner
 
-Use to define a bounded increment or amend planned intent. PLANNER is the document writer; the parent relays interviews and user approvals. Do not route document authorship to the coder by default.
+Use to define a bounded increment or amend planned intent. PLANNER is the document writer; the parent relays interviews and user approvals. Do not route document authorship to the coder by default. An accepted [small change](../../process.md#small-change-lane) uses the [small-change runbook](../small-change.md) instead of this one.
 
 ## Read / Inputs
 

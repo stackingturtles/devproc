@@ -10,14 +10,14 @@ findings in a ledger, and stop when the review has genuinely converged.
 
 ## Establish the review contract
 
-When the operator and assignment select [shared verification](../../runbooks/shared-verification.md),
-use `shared-verification-v1` throughout this skill. Inspect the owner's
-validated test and gate evidence without running commands. Route reproductions
-and ledger writes through the parent. Preserve the proof and causality rules.
-One thorough clean review of the whole range with no open defects converges.
-After remediation, check closure and the changed surface on refreshed evidence.
-Return to the whole range if impact is uncertain. This replaces the default
-execution and two-round stopping rules below.
+When the assignment supplies a verification owner's validated test and gate
+evidence, as [shared verification](../../runbooks/shared-verification.md)
+(`shared-verification-v1`, the development-process default) does, decide from
+that evidence without running commands. Wherever this skill has the reviewer
+run a test or gate, read the owner's result for the same candidate instead.
+Route reproductions and ledger writes through the parent. Preserve the proof
+and causality rules. In a standalone review with no such evidence, or under
+`independent-rerun-v1`, run the tests and gates yourself.
 
 Before reviewing:
 
@@ -54,11 +54,10 @@ missing information instead of widening scope.
 
 - Use a first-pass round when no ledger exists for the exact review scope.
 - Use a subsequent round when the ledger exists and the scope is unchanged.
-- If the ledger already records zero OPEN findings and two consecutive clean rounds,
+- If the ledger already records a CLEAN whole-range round and zero OPEN findings,
   stop immediately when the reviewed diff is unchanged.
 - If commits or in-scope working-tree changes were added after convergence, review
-  only that new surface and reset the consecutive-clean count for the changed scope.
-  Preserve all prior ledger rows.
+  only that new surface. Preserve all prior ledger rows.
 
 ## First pass: find only reproducible defects
 
@@ -116,15 +115,17 @@ For each OPEN row, try to disprove reachability or impact:
 A plain request to review does not authorize production fixes. If remediation is not
 authorized, report surviving OPEN rows and stop the implementation portion.
 
-When fixes are authorized, hand each surviving OPEN row to the coding agent.
-Remediation authority does not transfer source ownership to the reviewer:
+When fixes are authorized, hand all surviving OPEN rows to the coding agent as
+one batch. Remediation authority does not transfer source ownership to the
+reviewer:
 
 1. The coding agent adds or confirms the focused failing test and captures red.
 2. The coding agent makes the smallest fix restoring the intended invariant.
 3. The coding agent inverts or retains the PoC as a permanent regression test.
-4. The reviewer independently inspects the changes, runs the focused test, and
-   verifies every required test gate against the resulting candidate.
-5. The reviewer marks FIXED only after the focused test and full gates pass.
+4. The reviewer who raised the row closes it: inspect the fix diff, the focused
+   test's red and green results, and the gates the change invalidated on the
+   resulting candidate.
+5. The reviewer marks FIXED only after the focused test and those gates pass.
 
 Use WONTFIX only for an explicitly user-approved design tradeoff and record why.
 
@@ -153,7 +154,7 @@ Reviewed tip: `<sha>`
 Working tree included: yes/no
 Statuses: OPEN · FIXED · FALSE-POSITIVE · WONTFIX
 Blocking findings = OPEN rows with a failing repro test.
-Review converges when OPEN = 0 and two consecutive rounds are CLEAN.
+Review converges when OPEN = 0 after one CLEAN whole-range round and every fix is closed.
 Convergence does not authorize merge, publication, or deployment.
 
 | ID | Title | Severity | Location | Status | Repro test (name + cmd) | Notes / resolution |
@@ -171,6 +172,8 @@ Convergence does not authorize merge, publication, or deployment.
 
 Use P1 for release-blocking or severe security/correctness defects, P2 for material
 defects that should be fixed, and P3 sparingly for lower-impact actionable defects.
+P1 and P2 are blocking. P3 is minor: it joins the round's batch, closes on the fix
+diff and its focused test, and the user may defer it.
 
 ## Apply the stopping rule
 
@@ -181,13 +184,23 @@ round:
 - new reproducible finding count;
 - current OPEN count;
 - required test-gate results;
-- consecutive clean-round count; and
+- fix rounds used; and
 - whether the stopping rule is met.
 
-Stop only when both conditions hold:
+Stop when both conditions hold:
 
-1. current OPEN count is zero; and
-2. two consecutive rounds are CLEAN against green required gates.
+1. one whole-range round has completed and the current OPEN count is zero; and
+2. every FIXED row was closed against green required gates for the resulting
+   candidate.
+
+A first pass with zero findings therefore converges at once. After fixes, the
+closing scan of the changed lines ends the review unless it adds a finding.
+Repeat the whole-range review only when a fix changes production behaviour
+outside the functions its findings named, or when its impact is uncertain.
+
+Allow two fix rounds. If a row is still OPEN or newly found after the second,
+stop and ask the user to accept it as WONTFIX, defer it to a named follow-up, or
+authorize one further round.
 
 Do not continue reviewing unchanged scope after STOP. Perfect-zero speculation is not
 the target; reproducible closure is.

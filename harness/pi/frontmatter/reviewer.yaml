@@ -1,5 +1,5 @@
 name: reviewer
-description: Independently perform bounded checks or the full ordered six-check Reviewing stage on an exact candidate; never mutate source.
+description: Independently review an exact candidate's code, acceptance evidence or verification-skill relevance, or an assigned bounded check, and close its own findings after fixes; never mutate source.
 advertise: true
 tools: read, grep, find, ls, bash, contact_supervisor
 systemPromptMode: append

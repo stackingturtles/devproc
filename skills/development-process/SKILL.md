@@ -16,13 +16,24 @@ This is a router, not a new persona or permission to run six stages. For a sourc
 
 ## Route only the approved work
 
-Check the operator's project policy before assigning validation. If it selects
-`shared-verification-v1`, load [shared verification](../../runbooks/shared-verification.md)
-and name the profile in each brief. Assign one verification owner and wait for
-the machine results. Then assign code, acceptance and skill relevance to three
-independent read-only reviewers in parallel. Require the same candidate and
-valid evidence for all six outcomes before the project security gate. Without
-explicit adoption keep the standard assignments below.
+For a bug fix or minor enhancement, check [small-change eligibility](../../process.md#small-change-lane)
+first. When every condition holds, propose that lane and follow the
+[small-change runbook](../../runbooks/small-change.md) in place of the
+Planning and Setup rows below.
+
+Load [shared verification](../../runbooks/shared-verification.md) and name
+`shared-verification-v1` in each brief, unless the operator's project policy
+selects `independent-rerun-v1` and its [runbook](../../runbooks/independent-rerun.md).
+Assign one verification owner and wait for the machine results. Then assign
+code, acceptance and skill relevance to three independent read-only reviewers
+in parallel. Require the same candidate and valid evidence for all six
+outcomes before the project security gate.
+
+Run the [review loop](../../process.md#review-loop) on findings. Send each
+round's findings to the same coder as one batch. Have the owner refresh only
+the invalidated evidence. Resume each reviewer to close its own findings.
+After two fix rounds, present what remains and let the user accept, defer or
+authorize one further round.
 
 | Stage | Owner and bounded responsibility | Load |
 | --- | --- | --- |
@@ -30,12 +41,12 @@ explicit adoption keep the standard assignments below.
 | [Planning](../../process.md#2-planning) | PLANNER is WRITER of the three aligned docs and specification-led amendments | [02](../../runbooks/stages/02-planning.md) |
 | [Setup Tooling](../../process.md#3-setup-tooling) | CODER owns readiness; INFRA supports assigned infrastructure/CI slices | [03](../../runbooks/stages/03-setup-tooling.md) |
 | [Coding](../../process.md#4-coding) | CODER implements approved stories and owns remediation | [04](../../runbooks/stages/04-coding.md) |
-| [Reviewing](../../process.md#5-reviewing) | Independent REVIEWER checks bounded scope or all six ordered checks | [05](../../runbooks/stages/05-reviewing.md) |
+| [Reviewing](../../process.md#5-reviewing) | Verification owner runs the machine checks once; independent REVIEWERs decide code, acceptance and skill relevance in parallel | [05](../../runbooks/stages/05-reviewing.md) |
 | [Deployment](../../process.md#6-deployment) | INFRA/operator delivers only with separate target/action/artifact authority | [06](../../runbooks/stages/06-deployment.md) |
 
 These names refer to role agents generated from [roles/](../../roles/) for each supported harness; edits here do not install them. Identify the running harness and follow its section of [harnesses.md](../../harnesses.md) for installation, delegation, the supervisor channel, user interviews, and skill/agent naming. Before authorized multi-step delegation, use that harness's documented delegation mechanism and preflight exact discoverable/enabled role names, usable named skill files, registered tools, loaded providers and model availability for each child, not merely installed packages. In particular, Research's web tools must be usable in the child. A missing required skill/provider, an undocumented harness, or a failed launch blocks the affected lane; do not invent a generic CLI or a delegation mechanism the harness section does not document.
 
-Use one writer per checkout and one serial live driver. Start fresh child context at responsibility changes, especially reviewer independence. Resume the same worker only for a bounded coherent ongoing task. Fork is exceptional for genuinely needed history, not a token-saving default. Leaf roles do not delegate. Supply absolute process/runbook/project paths to global profiles; never rely on paths relative to their installed directory.
+Use one writer per checkout and one serial live driver. Start fresh child context at responsibility changes, especially reviewer independence. Resume the same worker only for a bounded coherent ongoing task, such as a coder fixing one review round's batch or a reviewer closing its own findings. Fork is exceptional for genuinely needed history, not a token-saving default. Leaf roles do not delegate. Supply absolute process/runbook/project paths to global profiles; never rely on paths relative to their installed directory.
 
 During Planning, present PLANNER's [lightweight specification review](../../process.md#lightweight-specification-review) to the user after drafting and before story extraction. Keep the increment, revision, explanation and ranked assumptions together. Offer acceptance, revision or full viewing. Relay the user's actual reply with the matching revision. Resume story work only on explicit acceptance of the current proposal within authorized scope. Repeat for material changes.
 
@@ -51,12 +62,13 @@ directly before asking the operator for a new decision or access.
 Keep briefs short; link exact source sections and preapproved evidence instead of pasting huge logs.
 
 ```text
-Stage/mode + bounded goal/feature:
+Stage/mode + bounded goal/feature; lane (full or small change):
 Process-root + canonical section + runbook (absolute paths):
 Target project-root/cwd + applicable AGENTS path (or not-yet-created):
 Planning inputs: resolved absolute PLANNING_DIR + specification.md,
   user-stories.md, build-plan.md paths; location source; authorized access
-  (PLANNER-only writes during Planning); or not-yet-created/not-needed:
+  (PLANNER-only writes during Planning); or not-yet-created/not-needed;
+  or, for a small change, the accepted change brief verbatim with its revision:
 Allowed edits; prohibited side effects:
 Required skills (exact names/files), tools/providers and preflight result:
 Role restrictions: enforced controls versus instructions; required isolation:

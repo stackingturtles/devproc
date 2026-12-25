@@ -19,7 +19,7 @@ CRAP is a quality diagnostic, not a replacement for tests, linters, static analy
 
 - **Planning/Setup Tooling:** agree the production measurement scope and known debt early, implement the language adapters, pin tools, test the collector, and document the Makefile interface and strict `<30` gate in `AGENTS.md`. Diagnostic report-only collection or a ratchet may aid adoption, but neither substitutes for the process's completion gate. Resolve unsupported measurement regions or out-of-scope debt before Coding.
 - **Coding:** use hotspot information to select requirements-based tests and bounded simplification. Recollect after relevant changes; old coverage cannot describe changed source.
-- **Reviewing:** validate the candidate measurement, enforce the configured process gate, and inspect any baseline comparison. Review the affected responsibility, not just the score.
+- **Reviewing:** validate the candidate measurement, enforce the configured process gate, and inspect any baseline comparison. Review the affected responsibility, not just the score. For a small change the gate applies to the eligible functions the diff adds or modifies.
 - **Deployment:** CRAP does not establish release readiness. Follow the project's separate functional and deployment checks.
 
 Preserve standard project/tool locations for CRAP machine reports, coverage, build outputs, test caches, logs, and owned scratch/temporary state. Authorized commands may create these ordinary outputs inside the checkout without a separate artifact agreement; do not reconfigure tools merely to move them. Extra agent-authored Markdown narrative reports or review ledgers need approval and external `ARTIFACT_DIR` storage, never new process files in `docs/` or `docs/reviews/`. For selected external records/evidence, validate canonical destinations inside that root and outside the checkout, including symlinks. Report conclusions in conversation and follow the project's CI evidence/retention conventions.
@@ -39,7 +39,7 @@ Run commands from the target project's root. The project should expose:
 | Command | Contract |
 | --- | --- |
 | `make quality-crap-test` | Test adapters, scoring, joins, validation, reporting, and comparison. Include a real coverage-provider fixture. This is not repository-wide coverage collection. |
-| `make quality-crap [OUTPUT=<new-owned-directory>] [BASELINE=<trusted-report>]` | Run the fixed test/coverage profile, validate inputs, compute per-function scores, and optionally compare against a baseline. |
+| `make quality-crap [OUTPUT=<new-owned-directory>] [BASELINE=<trusted-report>]` | Run the fixed test/coverage profile, validate inputs, compute per-function scores, and optionally compare against a baseline. This is the candidate's single complete-suite run: it fails on any test failure, and its test results serve as the full test gate. |
 | `make quality-crap-report RUN=<existing-run> [BASELINE=<trusted-report>]` | Validate an existing collection and regenerate reports without rerunning tests. Reject stale or incompatible inputs. |
 
 Use the collector's normal project/tool output location when `OUTPUT` is omitted. Repository-local coverage/report folders and owned temporary directories are allowed. If external storage is selected and supported, use the approved `ARTIFACT_DIR`. Each collection needs a new owned directory; resolve paths and existing ancestors before creation, revalidate symlinks, and never overwrite another run. Selected external destinations must remain inside their approved root.

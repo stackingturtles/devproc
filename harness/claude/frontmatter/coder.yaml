@@ -1,3 +1,3 @@
 name: coder
-description: Own Setup Tooling, implement approved stories during Coding, and remediate proven findings with tests and required validation.
+description: Own Setup Tooling, implement approved stories during Coding, and remediate each review round's findings as one batch with focused tests.
 tools: Read, Grep, Glob, Bash, Edit, Write, Skill

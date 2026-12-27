@@ -24,7 +24,8 @@ Below, "all six" means those that are left.
 For a bug fix or minor enhancement, check [small-change eligibility](../../process.md#small-change-lane)
 first. When every condition holds, propose that lane and follow the
 [small-change runbook](../../runbooks/small-change.md) in place of the
-Planning and Setup rows below.
+Planning and Setup rows below. Another small increment can use the
+[short plan](../../process.md#short-plan), one document instead of three.
 
 Load [shared verification](../../runbooks/shared-verification.md) and name
 `shared-verification-v1` in each brief, unless the operator's project policy

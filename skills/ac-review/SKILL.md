@@ -32,6 +32,8 @@ Before assessing evidence:
    For a [small change](../../process.md#small-change-lane), the numbered
    criteria of the accepted change brief in the assignment replace
    `user-stories.md`; identify each by brief revision and criterion number.
+   For a [short plan](../../process.md#short-plan) without that file, the
+   criteria under Acceptance Criteria in `specification.md` replace it.
    Read the associated specification for intent, exclusions, and context, plus
    applicable `AGENTS.md`, test configuration, and relevant implementation and
    test files. Inspect all included criteria, including pre-existing behavior,

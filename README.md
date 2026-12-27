@@ -158,6 +158,10 @@ three planning documents, the existing tooling, one coder and one reviewer.
 
 > Fix the duplicate welcome email as a small change. Show me the change brief before any coding.
 
+Another small increment goes through the full stages with a
+[short plan](process.md#short-plan): one document with the specification, the
+acceptance criteria and the build order.
+
 ## Project locations
 
 The parent brief or target project's `AGENTS.md` can select locations without changing the library:

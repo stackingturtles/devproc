@@ -16,6 +16,8 @@ once on the frozen candidate. When the assignment names `independent-rerun-v1`,
 the [independent rerun runbook](../independent-rerun.md) replaces the gate
 split in steps 3 and 4. For a small change, the accepted change brief replaces
 the planning documents in step 1; follow the [small-change runbook](../small-change.md).
+For a [short plan](../../process.md#short-plan), `specification.md` alone
+replaces them.
 
 1. Identify allowed stories, edits, candidate, and build order using the brief's resolved absolute `PLANNING_DIR` document paths as read-only inputs. Do not copy external planning documents into or commit them to the checkout. Preserve unrelated work. Conflicts or necessary scope changes return through the parent to specification-led Planning; wait for affected documents to align.
 2. Implement each acceptance criterion with at least one meaningful automated test asserting its required behavior; run the focused tests and resolve failures. Execution without behavioral assertions does not count. For proven remediation defects preserve requirements-based red-before-green proof; do not fabricate red for missing tests of already-correct behavior.

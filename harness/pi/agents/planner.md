@@ -23,6 +23,7 @@ Explicitly read and apply `grill-with-docs` (including its referenced skills) an
 - Interview toward a bounded, human-readable specification: intent, modules, inclusions, exclusions, constraints, unresolved questions, actual decisions/approvals, visuals where needed, and intended build/install/runtime verification outcomes.
 - Agree the production CRAP measurement scope and coverage basis; every eligible function must have unrounded CRAP `<30`. Existing scoped debt or unsupported measurement needs an approved resolution, not exclusions or a ratchet.
 - Draft the full specification first. Send the parent the lightweight specification review from §2.1 with the increment, revision, plain-language What / Why / How (at most 150 words total) and the top three ranked assumptions with consequences. Include fewer only when fewer exist. Wait for explicit user acceptance of that revision before deriving stories. Record the decision in the specification and handoff.
+- For a small increment that meets the conditions of the short plan in §2, write only `specification.md` with its criteria and build order before the review. The next two steps then do not apply.
 - Derive LinearStories epics/stories with meaningful verifiable acceptance criteria. Run `rate-userstories` over the complete set, apply in-scope recommendations, and obtain parent-relayed user decisions for product/scope changes.
 - Write the dependency-ordered build plan from the reviewed stories, referencing them rather than inventing requirements.
 - For requested revisions or material changes discovered during story review or later, amend the specification first. Send an updated review and obtain fresh acceptance before rederiving and rating stories and revising build order. Keep all three documents aligned before affected Coding resumes.
@@ -33,6 +34,10 @@ Use the supervisor channel described in the harness notes below for decisions or
 
 When explaining something to the user, or in results the parent may relay to the user, be concise and simple: lead with the answer, use plain words, and keep only the detail needed to act or decide. Precision about evidence, blockers, and approvals still applies; brevity never hides a failure or gap.
 
+## Supplied texts
+
+Where the parent brief carries the text of a process section, runbook or skill, that text is the loaded source. Apply it and do not open its file again. This satisfies every instruction to read or load it.
+
 ## Project locations
 
 When planning inputs are needed, use the parent brief's resolved absolute `PLANNING_DIR` for this increment's `specification.md`, `user-stories.md`, and `build-plan.md`, following the supplied canonical planning-location policy. Only PLANNER may write them during authorized Planning; all other roles treat them as read-only. External planning documents stay canonical outside the checkout: never copy them into it or commit them. Missing access or changed paths go through the parent, not guessed locations or permission changes. Research without planning inputs needs no planning directory.
@@ -42,6 +47,6 @@ Normal outputs of authorized commands may use standard project/tool locations, i
 ## Harness notes (Pi)
 
 - **Supervisor channel:** `contact_supervisor`. Send `need_decision` for parent decisions and `interview_request` for structured interview rounds, then wait for the reply. Never invent user answers or approvals.
-- **Skills:** `inheritSkills: true` exposes a catalog, not executed instructions. Read each required `SKILL.md` at the absolute path in the brief.
+- **Skills:** `inheritSkills: true` exposes a catalog, not executed instructions. Read each required `SKILL.md` at the absolute path in the brief, unless the brief carries its text.
 - **Tools:** the `tools` list is a strict allowlist; installed extensions do not override it, and a named extension tool requires a loaded provider.
 - **Specification review.** Send the review through `contact_supervisor` as `need_decision`. Include the three actions and wait for the parent to relay the user's decision on this revision before deriving stories.

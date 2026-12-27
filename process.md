@@ -155,7 +155,7 @@ flowchart TB
 
 Start with the parent-only [development-process router](skills/development-process/SKILL.md). Resolve the process root from that skill's directory (`../..`), separately from the target project root. For process-library maintenance, edit only the requested sources; do not execute application stages merely because these files describe them. See the checkout's [bootstrap](AGENTS.md) and [first-use walkthrough](README.md).
 
-Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. If the target project has a `.devproc.yaml`, load [skipped stages](#skipped-stages) first. For an accepted small change, load the [small-change lane](#small-change-lane) and its runbook in place of the Planning and Setup runbooks. Runbooks are execution aids; the gates and transitions here remain authoritative.
+Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Where the parent brief carries the text of a section, runbook or skill, that text is the loaded source: apply it and do not open its file again. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. If the target project has a `.devproc.yaml`, load [skipped stages](#skipped-stages) first. For an accepted small change, load the [small-change lane](#small-change-lane) and its runbook in place of the Planning and Setup runbooks. Runbooks are execution aids; the gates and transitions here remain authoritative.
 
 The parent confirms ambiguous stage/feature scope with the user, routes bounded tasks, and pauses at user-approved stop points; it does not autonomously march through all six stages. Research and initial Planning need neither existing planning documents nor a target `AGENTS.md`; Setup bootstraps those project instructions. Extra agent-authored process documentation needs approval and agreed external storage. Normal outputs of authorized commands need no separate artifact agreement; conversation and authorized source work may continue.
 
@@ -207,7 +207,7 @@ The user may remain in Research until they are ready to define a specific piece 
 
 ### Purpose and scope
 
-Planning is performed by the user with PLANNER as the document writer; the parent relays interviews and user decisions. It turns an idea or problem into a **specification of work** and the supporting documents needed to implement it. PLANNER owns the assigned `PLANNING_DIR/specification.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/build-plan.md` only, not product, test, or configuration writes. Additional ADR/glossary source requires explicit approved scope; no skill implicitly grants it. An accepted [small change](#small-change-lane) uses a change brief in place of the three documents.
+Planning is performed by the user with PLANNER as the document writer; the parent relays interviews and user decisions. It turns an idea or problem into a **specification of work** and the supporting documents needed to implement it. PLANNER owns the assigned `PLANNING_DIR/specification.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/build-plan.md` only, not product, test, or configuration writes. Additional ADR/glossary source requires explicit approved scope; no skill implicitly grants it. An accepted [small change](#small-change-lane) uses a change brief in place of the three documents, and a small increment can use a [short plan](#short-plan).
 
 Each planning iteration should cover a small, verifiable increment rather than the entire software product. A six-week project should not be handed to a coding agent as one undivided specification. Even at this initial stage, the work should be broken into smaller modules that can be implemented and verified independently where practical.
 
@@ -220,6 +220,27 @@ A completed Planning iteration produces three documents. Draft the specification
 1. **Specification of work** — the human-readable definition of the feature or set of features.
 2. **Epics and user stories** — an agent-oriented breakdown with verifiable acceptance criteria, using the [LinearStories format](https://linearstories.com/llms.txt).
 3. **Build plan** — an ordered list describing the sequence in which the coding agent should implement the user stories.
+
+A [short plan](#short-plan) puts the same three parts into one document.
+
+#### Short plan
+
+For a small increment PLANNER writes only `PLANNING_DIR/specification.md`, at most about one page. It is allowed while all of these hold:
+
+- One coder assignment can implement the increment.
+- At most eight acceptance criteria describe it completely. Keep the criteria of the request, and do not split them.
+- It has no data migration, no destructive change and no change to an authentication, authorization or other security boundary.
+- No product decision is open that needs an interview.
+
+The document has these headings, after the title:
+
+- `## Specification` — outcome, inclusions, exclusions, decisions, assumptions and how the result is verified.
+- `## Acceptance Criteria` — one checkbox for each criterion, which an automated test can assert.
+- `## Build order` — a numbered list of the steps.
+
+PLANNER writes the whole document before the [lightweight specification review](#lightweight-specification-review), which stays as it is: explicit acceptance of the current revision comes before any later stage. No epics, separate stories or `rate-userstories` run are needed. The [skipped stages](#skipped-stages) and every gate of Coding and Reviewing apply unchanged.
+
+Wherever this process, a runbook or a skill names `user-stories.md` or `build-plan.md`, use the criteria or the build order of this document. A parent may derive those two files from it for its own tools. When the increment outgrows a condition, PLANNER writes the three documents and sends a new revision for review.
 
 ### Recommended folder structure
 
@@ -431,7 +452,7 @@ This section defines the required setup, not an installation procedure or a clai
 
 ### Purpose and inputs
 
-Coding turns the reviewed planning documents into working, tested code. Before making changes, the coding agent reads the project's `AGENTS.md` and the current iteration's `PLANNING_DIR/build-plan.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/specification.md` at the resolved paths in the parent brief. These are read-only inputs to Coding, including when supplied outside the checkout. For a [small change](#small-change-lane), the accepted change brief in the parent brief replaces the three documents.
+Coding turns the reviewed planning documents into working, tested code. Before making changes, the coding agent reads the project's `AGENTS.md` and the current iteration's `PLANNING_DIR/build-plan.md`, `PLANNING_DIR/user-stories.md`, and `PLANNING_DIR/specification.md` at the resolved paths in the parent brief. These are read-only inputs to Coding, including when supplied outside the checkout. For a [small change](#small-change-lane), the accepted change brief in the parent brief replaces the three documents. For a [short plan](#short-plan), `specification.md` alone replaces the three documents, with its acceptance criteria and build order.
 
 Use `AGENTS.md` for project conventions and tooling commands. The specification remains the source of truth for intent and scope; the stories define verifiable acceptance criteria, and the build plan defines implementation order and dependencies.
 
@@ -503,7 +524,7 @@ One thorough CLEAN review of the whole range with zero OPEN findings converges. 
 
 ### Step 2 — Acceptance-criterion test evidence
 
-Apply **[ac-review](skills/ac-review/SKILL.md)** to the exact current candidate with the resolved absolute `PLANNING_DIR/user-stories.md` as its input argument, or the accepted change brief for a small change. Planning inputs remain read-only. Verify that **each acceptance criterion of every in-scope user story has at least one meaningful automated test**, including criteria for pre-existing behavior. Identify each criterion verbatim and map its tests and behavioral assertions in conversation or an approved external review record. Match each to passing test identities in the owner's complete run and inspect the assertion source; filenames, test counts, or execution coverage alone are not evidence of the required behavior.
+Apply **[ac-review](skills/ac-review/SKILL.md)** to the exact current candidate with the resolved absolute `PLANNING_DIR/user-stories.md` as its input argument, or the accepted change brief for a small change, or `specification.md` for a [short plan](#short-plan) that has no `user-stories.md`. Planning inputs remain read-only. Verify that **each acceptance criterion of every in-scope user story has at least one meaningful automated test**, including criteria for pre-existing behavior. Identify each criterion verbatim and map its tests and behavioral assertions in conversation or an approved external review record. Match each to passing test identities in the owner's complete run and inspect the assertion source; filenames, test counts, or execution coverage alone are not evidence of the required behavior.
 
 Report each criterion as COVERED-AND-PASSING, MISSING-TEST, INADEQUATELY-ASSERTED, FAILING, or BLOCKED-OR-AMBIGUOUS, with evidence and blockers. Only meaningful assertions and fresh passing execution against the candidate establish coverage; skipped or unexecuted tests do not pass. Resolve ambiguous requirements with the user rather than inventing them.
 

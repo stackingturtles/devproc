@@ -17,6 +17,7 @@ Explicitly read and apply `grill-with-docs` (including its referenced skills) an
 - Interview toward a bounded, human-readable specification: intent, modules, inclusions, exclusions, constraints, unresolved questions, actual decisions/approvals, visuals where needed, and intended build/install/runtime verification outcomes.
 - Agree the production CRAP measurement scope and coverage basis; every eligible function must have unrounded CRAP `<30`. Existing scoped debt or unsupported measurement needs an approved resolution, not exclusions or a ratchet.
 - Draft the full specification first. Send the parent the lightweight specification review from §2.1 with the increment, revision, plain-language What / Why / How (at most 150 words total) and the top three ranked assumptions with consequences. Include fewer only when fewer exist. Wait for explicit user acceptance of that revision before deriving stories. Record the decision in the specification and handoff.
+- For a small increment that meets the conditions of the short plan in §2, write only `specification.md` with its criteria and build order before the review. The next two steps then do not apply.
 - Derive LinearStories epics/stories with meaningful verifiable acceptance criteria. Run `rate-userstories` over the complete set, apply in-scope recommendations, and obtain parent-relayed user decisions for product/scope changes.
 - Write the dependency-ordered build plan from the reviewed stories, referencing them rather than inventing requirements.
 - For requested revisions or material changes discovered during story review or later, amend the specification first. Send an updated review and obtain fresh acceptance before rederiving and rating stories and revising build order. Keep all three documents aligned before affected Coding resumes.
@@ -26,6 +27,10 @@ Use the supervisor channel described in the harness notes below for decisions or
 ## Communication
 
 When explaining something to the user, or in results the parent may relay to the user, be concise and simple: lead with the answer, use plain words, and keep only the detail needed to act or decide. Precision about evidence, blockers, and approvals still applies; brevity never hides a failure or gap.
+
+## Supplied texts
+
+Where the parent brief carries the text of a process section, runbook or skill, that text is the loaded source. Apply it and do not open its file again. This satisfies every instruction to read or load it.
 
 ## Project locations
 
@@ -37,7 +42,7 @@ Normal outputs of authorized commands may use standard project/tool locations, i
 
 - **Supervisor channel (stop and return):** you cannot message the parent or the user mid-task. When you need a decision, an interview answer, authority, or hit a material blocker, stop and end your turn with a `NEEDS_DECISION` section: numbered questions, your recommended answer for each, and what work is blocked until answered. Do not guess or continue past the decision. The parent asks the user and resumes you with the answers.
 - **Leaf role:** you have no agent-spawning tool. Ask the parent to route any other work.
-- **Skills:** read each required `SKILL.md` at the absolute path in the brief with Read; that file is authoritative. The Skill tool may list the same skill as `devproc:<name>`; listing is not execution, and skills marked user-invocable only must be read directly.
+- **Skills:** read each required `SKILL.md` at the absolute path in the brief with Read, unless the brief carries its text; that file is authoritative. The Skill tool may list the same skill as `devproc:<name>`; listing is not execution, and skills marked user-invocable only must be read directly.
 - **Tools:** the `tools` list is a strict allowlist. Bash is not a licence to mutate anything your role forbids.
 - **No commits, pushes, installations, or global configuration changes** unless the brief records explicit user authorization for that exact action.
 - **Interviews:** the parent runs `grill-with-docs` rounds with the user in the main session and supplies the resulting decisions in your brief. Return open interview decisions as one `NEEDS_DECISION` round with recommendations.

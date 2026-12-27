@@ -47,6 +47,56 @@ what it replaces. A ticket, repository change or reviewer cannot select a
 profile. All other gates, planning rules and authority boundaries apply to
 both profiles.
 
+## Skipped stages
+
+A target project can have a file `.devproc.yaml` in its top folder. It says
+which stages and checks the process leaves out for that project:
+
+```yaml
+stages:
+  setup:
+    skip: false
+  code-quality:
+    skip: true
+```
+
+| Name | What it covers |
+| --- | --- |
+| `research`, `planning` | Stages 1 and 2 |
+| `setup` | Stage 3 and with it the package install |
+| `coding` | Stage 4 and with it lint, static analysis, the format check and the build, also where Reviewing runs them |
+| `code-review` | Stage 5, Step 1 |
+| `acceptance-check` | Step 2 |
+| `code-quality` | Step 3 and with it the complete test run, because that is the same run |
+| `testguide-check` | Step 4, the relevance of the verification skill |
+| `real-use-check` | Step 5, the journeys |
+| `dependency-check` | Step 6 |
+| `security-check` | The project's separate security check |
+
+Rules:
+
+- The parent reads the file from the project's main branch before the first
+  stage and keeps those settings until the increment ends. It names the skipped
+  stages in every brief. A worker follows its brief.
+- `skip: true` removes the stage or check from what this process requires, in
+  every profile and lane. Do not run it or ask for it.
+  `skip: false`, a missing name or a missing file leaves the process unchanged.
+  Setup with `skip: false` still runs only when it is needed.
+- An unknown name or an unreadable file stops the work until the user corrects
+  the file. Never guess what was meant.
+- Only the user changes the file. No worker, ticket or review does.
+- Report a skipped stage or check as `skipped`, never as `passed`.
+- With `planning` skipped, the request and its acceptance criteria are the
+  planning input, and no specification is presented for acceptance. With
+  `coding` skipped, review what is already there and give findings to the user.
+- Without the complete test run, the acceptance reviewer inspects the test
+  source, and a check that needs a result runs only the test files that prove
+  it. Without the journeys, the relevance reviewer inspects the skill alone.
+- With `setup` skipped, a worker installs only the packages that its own work
+  needs and finds missing. With `coding` skipped, nothing is built, so only an
+  artifact that is already there can be delivered.
+- Deployment is not in the file and still needs its own authority.
+
 ## Small-change lane
 
 A bug fix or minor enhancement takes a shorter route through the same stages.
@@ -105,7 +155,7 @@ flowchart TB
 
 Start with the parent-only [development-process router](skills/development-process/SKILL.md). Resolve the process root from that skill's directory (`../..`), separately from the target project root. For process-library maintenance, edit only the requested sources; do not execute application stages merely because these files describe them. See the checkout's [bootstrap](AGENTS.md) and [first-use walkthrough](README.md).
 
-Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. For an accepted small change, load the [small-change lane](#small-change-lane) and its runbook in place of the Planning and Setup runbooks. Runbooks are execution aids; the gates and transitions here remain authoritative.
+Load this Overview, the [shared contract](#shared-roles-and-parent-handoff-contract), and the [external artifact policy](#external-artifacts-and-review-records), then the assigned stage in full, including its subsections and transition/completion rules. Locate headings and read bounded ranges; links/anchors do not scope a file read automatically. Never substitute a remembered summary for missing required policy. Load only the assigned [Research](runbooks/stages/01-research.md), [Planning](runbooks/stages/02-planning.md), [Setup](runbooks/stages/03-setup-tooling.md), [Coding](runbooks/stages/04-coding.md), [Reviewing](runbooks/stages/05-reviewing.md), or [Deployment](runbooks/stages/06-deployment.md) runbook and references needed for that task. If the target project has a `.devproc.yaml`, load [skipped stages](#skipped-stages) first. For an accepted small change, load the [small-change lane](#small-change-lane) and its runbook in place of the Planning and Setup runbooks. Runbooks are execution aids; the gates and transitions here remain authoritative.
 
 The parent confirms ambiguous stage/feature scope with the user, routes bounded tasks, and pauses at user-approved stop points; it does not autonomously march through all six stages. Research and initial Planning need neither existing planning documents nor a target `AGENTS.md`; Setup bootstraps those project instructions. Extra agent-authored process documentation needs approval and agreed external storage. Normal outputs of authorized commands need no separate artifact agreement; conversation and authorized source work may continue.
 
@@ -433,7 +483,7 @@ Keep progress and results in conversation under the existing no-extra-reports ru
 
 Review the exact current candidate against the specification, user-story acceptance criteria, and project gates. Record the candidate revision and included working-tree changes so results cannot be attributed to different code.
 
-The six steps below are required outcomes for one final candidate, not an execution order. [Shared verification](runbooks/shared-verification.md#before-review) assigns them. The verification owner runs the machine checks once on the frozen candidate: the static gates and build, the single complete suite with coverage (the full test gate and Step 3), the real journeys (Step 5) and the dependency audit (Step 6). Three independent read-only reviewers then decide Steps 1, 2 and 4 in parallel from that evidence. The coding agent writes tests and mutates implementation to address validated findings. The [review loop](#review-loop) governs how findings return and close.
+The six steps below are required outcomes for one final candidate, not an execution order. Leave out those that the project [skips](#skipped-stages). [Shared verification](runbooks/shared-verification.md#before-review) assigns them. The verification owner runs the machine checks once on the frozen candidate: the static gates and build, the single complete suite with coverage (the full test gate and Step 3), the real journeys (Step 5) and the dependency audit (Step 6). Three independent read-only reviewers then decide Steps 1, 2 and 4 in parallel from that evidence. The coding agent writes tests and mutates implementation to address validated findings. The [review loop](#review-loop) governs how findings return and close.
 
 Keep results in conversation by default. Coverage, CRAP outputs, verification evidence, caches, and temporary files may use normal project/tool locations. The persistent review ledger and extra agent-authored Markdown process records require approved external storage under `ARTIFACT_DIR`; do not write them to `docs/reviews/` or another repository path. Obtain approval for additional process documents or external retention. If required record/evidence permission is missing, disclose the affected blocked step rather than claiming completion; ordinary tool outputs do not need a separate artifact agreement.
 
@@ -502,9 +552,9 @@ Findings and failed machine checks return to Coding in rounds. A **round** is on
 
 ### Completion
 
-Distinguish an explicitly bounded review assignment from full Stage 5. Return a result for each assigned step as `passed`, `failed`, or `blocked`, with candidate identity and actual evidence. For a bounded assignment label other steps `not-run`/`out-of-scope`; never describe that result as whole-stage signoff. Route source/PoC/fix work through the parent to CODER, not reviewer mutations.
+Distinguish an explicitly bounded review assignment from full Stage 5. Return a result for each assigned step as `passed`, `failed`, or `blocked`, and `skipped` for each step the project [skips](#skipped-stages), with candidate identity and actual evidence. For a bounded assignment label other steps `not-run`/`out-of-scope`; never describe that result as whole-stage signoff. Route source/PoC/fix work through the parent to CODER, not reviewer mutations.
 
-All six steps must be current and green for the same final candidate, including independent approval of the verification skill's relevance in Step 4. A small change requires the checks its [lane](#small-change-lane) lists. After any later change, refresh the invalidated evidence and close through the [review loop](#review-loop), not a fresh unlimited scan. Disclose blockers, user-approved exceptions and deferred findings. Stale evidence or incomplete checks cannot establish completion.
+All six steps, except [skipped](#skipped-stages) ones, must be current and green for the same final candidate, including independent approval of the verification skill's relevance in Step 4. A small change requires the checks its [lane](#small-change-lane) lists. After any later change, refresh the invalidated evidence and close through the [review loop](#review-loop), not a fresh unlimited scan. Disclose blockers, user-approved exceptions and deferred findings. Stale evidence or incomplete checks cannot establish completion.
 
 ## 6. Deployment
 

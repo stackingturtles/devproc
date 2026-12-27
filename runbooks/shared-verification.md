@@ -4,7 +4,8 @@
 candidate, the single verification owner and the project commands in each
 assignment. Only the operator's project policy can select another profile; a
 ticket, repository change or reviewer cannot. If the owner cannot validate the
-evidence, stop the affected checks.
+evidence, stop the affected checks. A project can [skip](../process.md#skipped-stages)
+checks and reviews. Leave those out everywhere below and record them as `skipped`.
 
 ## While coding
 

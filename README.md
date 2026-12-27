@@ -146,6 +146,10 @@ Select `independent-rerun-v1` in the operator's project policy and the parent
 brief only where reviewers must execute the gates themselves. See
 [verification profiles](process.md#verification-profiles) for scope.
 
+## Skipped stages
+
+A project can leave out stages with a `.devproc.yaml`. See [skipped stages](process.md#skipped-stages).
+
 ## Small changes
 
 A bug fix or minor enhancement can take the [small-change lane](process.md#small-change-lane):

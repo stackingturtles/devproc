@@ -16,6 +16,11 @@ This is a router, not a new persona or permission to run six stages. For a sourc
 
 ## Route only the approved work
 
+Look for `.devproc.yaml` in the target project's top folder first. If it is
+there, load [skipped stages](../../process.md#skipped-stages), leave out what it
+skips, name the skipped stages in each brief and report them as `skipped`.
+Below, "all six" means those that are left.
+
 For a bug fix or minor enhancement, check [small-change eligibility](../../process.md#small-change-lane)
 first. When every condition holds, propose that lane and follow the
 [small-change runbook](../../runbooks/small-change.md) in place of the
@@ -76,6 +81,7 @@ Supervisor exchange: messaging recipient/reply mechanism or stop-and-return:
 Candidate/base/range + included working-tree changes (when relevant):
 Authority: user decisions/approvals and stop point:
 Verification profile, owner, candidate inputs and evidence references:
+Skipped stages from .devproc.yaml; or none:
 Outputs: normal project/tool build, coverage, cache, log, and temporary paths;
   for extra process records/external evidence: approved absolute ARTIFACT_DIR,
   classes, access, retention/cleanup, ledger permission; or none approved:
@@ -86,4 +92,4 @@ Normal outputs of authorized commands may use standard project/tool locations wi
 
 ## Completion handoff
 
-Return in conversation: scope/mode; changed source paths; exact candidate; actual commands/results and permitted evidence paths; completion criteria satisfied or blocked; residual risks and next required decision. For bounded review, mark other checks not-run/out-of-scope, never whole-stage signoff. Parent inspects actual outputs and canonical gates, not just runtime `ok`. Pause at the agreed stop point. Missing tools, failed checks, stale evidence, and unavailable approvals are not passes; full review readiness never authorizes deployment.
+Return in conversation: scope/mode; changed source paths; exact candidate; actual commands/results and permitted evidence paths; completion criteria satisfied or blocked; residual risks and next required decision. For bounded review, mark other checks not-run/out-of-scope, never whole-stage signoff. Mark stages that the project skips `skipped`. Parent inspects actual outputs and canonical gates, not just runtime `ok`. Pause at the agreed stop point. Missing tools, failed checks, stale evidence, and unavailable approvals are not passes; full review readiness never authorizes deployment.

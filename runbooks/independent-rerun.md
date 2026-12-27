@@ -5,7 +5,8 @@ and the parent names it in the assignment. It suits projects that require the
 reviewer to execute the gates personally. Every gate in [process.md](../process.md)
 still applies, including the [review loop](../process.md#review-loop) and its
 round limit. This runbook lists what replaces
-[shared verification](shared-verification.md).
+[shared verification](shared-verification.md). Leave out what the project
+[skips](../process.md#skipped-stages) and record it as `skipped`.
 
 ## Coding and remediation
 

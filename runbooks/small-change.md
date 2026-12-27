@@ -4,7 +4,7 @@ Use for a bug fix or minor enhancement that meets the
 [eligibility and gates](../process.md#small-change-lane). The parent runs
 these steps in order. Give each leaf assignment this runbook, that process
 section, the [review loop](../process.md#review-loop) and the accepted change
-brief verbatim.
+brief verbatim. Leave out what the project [skips](../process.md#skipped-stages).
 
 ## 1. Agree the change brief (parent)
 

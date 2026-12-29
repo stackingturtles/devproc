@@ -39,13 +39,15 @@ The coder reads the target `AGENTS.md` and the change brief, then:
 2. Implements the change with a meaningful automated test for every criterion.
 3. Runs the focused tests, applies [code-simplifier](../skills/code-simplifier/SKILL.md)
    to the changed code and reruns them.
-4. Updates the verification skill's feature map only where a mapped journey
+4. Applies `make format` and passes `make lint`, `make static-analysis` and
+   `make format-check` before every commit and before handoff.
+5. Updates the verification skill's feature map only where a mapped journey
    or entry point changed.
 
 Done when the coder returns the exact changes, a criterion-to-test mapping,
-the focused results, and whether a dependency manifest, lockfile, skill or
-feature map changed. A coder who finds the work outgrowing the lane stops and
-returns that finding instead.
+the focused and static-gate results, and whether a dependency manifest,
+lockfile, skill or feature map changed. A coder who finds the work outgrowing
+the lane stops and returns that finding instead.
 
 ## 3. Verify (one owner, frozen candidate)
 

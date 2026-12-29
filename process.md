@@ -30,7 +30,8 @@ is the default profile and needs no project configuration. That runbook governs
 execution order, ownership, evidence reuse and closure in Stages 4 and 5,
 including remediation and the stage skills.
 
-During edits the coder runs focused unit and integration tests. The parent
+During edits the coder runs focused unit and integration tests, and passes
+lint, static analysis and the format check before every commit. The parent
 assigns one owner to the candidate checks. The owner runs the complete suite
 once per candidate, with coverage: that single run is both the full test gate
 and the CRAP measurement. The static gates, build, real journeys and dependency
@@ -466,9 +467,9 @@ Each acceptance criterion must have at least one meaningful automated test asser
 
 Run the **`code-simplifier` skill** on new or modified code to improve clarity, reduce duplication, and follow DRY (Don't Repeat Yourself). Preserve required behavior and avoid premature abstractions or unrelated cleanup.
 
-During edits and after simplification, run the focused unit and integration tests for the changed behaviour, following the [coding handoff](runbooks/shared-verification.md#while-coding). A focused run must select real tests and propagate failures. Hand the parent the exact changes, the focused results and the gates still pending.
+During edits and after simplification, run the focused unit and integration tests for the changed behaviour, following the [coding handoff](runbooks/shared-verification.md#while-coding). A focused run must select real tests and propagate failures. Before every commit and before handoff, apply `make format` and pass `make lint`, `make static-analysis` and `make format-check`, so a candidate reaches the owner with these three already green. Hand the parent the exact changes, the focused and static-gate results and the checks still pending.
 
-The verification owner then runs `make lint`, `make static-analysis`, `make format-check`, the build and the single complete suite on the frozen candidate, using the common interface documented in `AGENTS.md`. These targets must cover the relevant project test suite and **all configured, applicable static analyzers and linters**, and check formatting without changing files. A failure returns to the coder, and the owner refreshes the evidence the fix invalidates so the final results apply to the code being reviewed. Under `independent-rerun-v1` the coder runs `make test` and these three gates before handoff.
+The verification owner then repeats `make lint`, `make static-analysis` and `make format-check`, and runs the build and the single complete suite on the frozen candidate, using the common interface documented in `AGENTS.md`. These targets must cover the relevant project test suite and **all configured, applicable static analyzers and linters**, and check formatting without changing files. A failure returns to the coder, and the owner refreshes the evidence the fix invalidates so the final results apply to the code being reviewed. Under `independent-rerun-v1` the coder runs `make test` and these three gates before handoff.
 
 Dependency vulnerability auditing is a separate Reviewing check, not part of Coding.
 
@@ -492,7 +493,7 @@ Before handing the work to Reviewing, confirm in conversation that:
 - The planned code is implemented within scope.
 - Every acceptance criterion has a meaningful automated test, and those tests pass.
 - The simplifier has been applied.
-- Post-simplification focused tests pass, and every gate left to the verification owner is listed as pending.
+- Post-simplification focused tests, lint, static analysis and the format check pass on the candidate handed off, and every check left to the verification owner is listed as pending.
 - The project verification skill has been created or maintained, its feature map reflects required user-facing behavior, and its proven coverage and any blockers are stated.
 - Required build and verification evidence is in the approved external run folders, not the repository.
 

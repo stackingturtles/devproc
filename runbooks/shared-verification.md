@@ -12,9 +12,18 @@ checks and reviews. Leave those out everywhere below and record them as `skipped
 Run only relevant unit and integration tests during edits. A targeted run must
 select real tests and propagate failures. Keep red and green proof for fixes.
 Simplify the changes and maintain the project verification skill and feature
-map. At handoff give the parent the exact changes, focused results and pending
-checks. Never report an unrun gate as passed. Follow the project's existing
-authority for producing a commit or an immutable source snapshot.
+map.
+
+Before every commit or snapshot, and before handoff, apply `make format`, then
+pass the static gates: `make lint`, `make static-analysis` and
+`make format-check`. Fix what fails and rerun the affected gate. A remediation
+commit follows the same rule. The owner repeats these gates on the frozen
+candidate, and that run is the result of record.
+
+At handoff give the parent the exact changes, the focused and static-gate
+results and the pending checks. Never report an unrun gate as passed. Follow
+the project's existing authority for producing a commit or an immutable source
+snapshot.
 
 ## Before review
 
